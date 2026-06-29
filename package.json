@@ -1,0 +1,25 @@
+{
+  "name": "premium-german-autohaus-design",
+  "version": "1.0.0",
+  "description": "Premium German Autohaus Design - A luxury automotive showroom landing page.",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "autohaus",
+    "automotive",
+    "showroom",
+    "luxury",
+    "landing-page",
+    "gsap",
+    "lenis"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}

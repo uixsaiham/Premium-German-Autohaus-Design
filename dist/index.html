@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="image-slot.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{overflow-x:clip}
+  html.lenis,html.lenis body{height:auto}
+  .lenis.lenis-smooth{scroll-behavior:auto !important}
+  .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+  .lenis.lenis-stopped{overflow:hidden}
+  .mask-reveal{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s cubic-bezier(.16,1,.3,1)}
+  .mask-reveal.is-in{clip-path:inset(0 0 0% 0)}
+  body{background:#070605;color:#EFEBE1;font-family:'Hanken Grotesk',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  ::selection{background:#D4AF37;color:#0A0A0A}
+  h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif;font-weight:800}
+  ::-webkit-scrollbar{width:9px}
+  ::-webkit-scrollbar-track{background:#070605}
+  ::-webkit-scrollbar-thumb{background:#26221a}
+  ::-webkit-scrollbar-thumb:hover{background:#D4AF37}
+  [data-rail]{scrollbar-width:none}
+  [data-rail]::-webkit-scrollbar{display:none}
+  @media (hover:hover) and (pointer:fine){
+    body, a, button, [data-cursor]{cursor:none}
+    input, textarea, select{cursor:text}
+  }
+  @keyframes sweep{0%{transform:translateX(-30%) skewX(-12deg)}100%{transform:translateX(170%) skewX(-12deg)}}
+  @keyframes sheen{0%{transform:translateX(-150%) skewX(-16deg);opacity:0}14%{opacity:.5}50%{opacity:.35}84%{opacity:0}100%{transform:translateX(190%) skewX(-16deg);opacity:0}}
+  @keyframes scrollpulse{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(12px);opacity:.2}}
+  @keyframes spinslow{to{transform:rotate(360deg)}}
+  [data-foot-mark]:hover [data-foot-word]{opacity:1;filter:drop-shadow(0 0 40px rgba(212,175,55,.35))}
+  @keyframes meshdrift{0%{transform:translate(0,0) scale(1)}33%{transform:translate(4%,-3%) scale(1.08)}66%{transform:translate(-3%,3%) scale(1.04)}100%{transform:translate(0,0) scale(1)}}
+  @keyframes grainshift{0%,100%{transform:translate(0,0)}10%{transform:translate(-5%,-5%)}30%{transform:translate(3%,-8%)}50%{transform:translate(-6%,4%)}70%{transform:translate(5%,5%)}90%{transform:translate(-3%,6%)}}
+  @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  .reveal,.reveal-l,.reveal-r,.reveal-s{transition:opacity 1s ease,transform 1.05s cubic-bezier(.2,.7,.2,1)}
+  .reveal{opacity:0;transform:translateY(46px)}
+  .reveal-l{opacity:0;transform:translateX(-80px)}
+  .reveal-r{opacity:0;transform:translateX(80px)}
+  .reveal-s{opacity:0;transform:scale(.93)}
+  .clip-line{display:block;overflow:hidden}
+  .gold-text{background:linear-gradient(100deg,#9c7b1e 0%,#f3dd8e 42%,#fff7df 50%,#f3dd8e 58%,#9c7b1e 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 6s linear infinite}
+  .grain{position:fixed;inset:0;z-index:300;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px 180px;animation:grainshift 1.4s steps(2) infinite}
+  .tilt{transform-style:preserve-3d;transition:transform .55s cubic-bezier(.16,1,.3,1),border-color .45s ease,box-shadow .55s cubic-bezier(.16,1,.3,1)}
+  .tilt [data-tilt-inner]{transition:transform .6s cubic-bezier(.16,1,.3,1)}
+  .svc-row .svc-desc{max-height:0;opacity:0;overflow:hidden;transition:max-height .55s cubic-bezier(.2,.7,.2,1),opacity .45s ease,margin .45s ease}
+  .svc-row:hover .svc-desc{max-height:140px;opacity:1;margin-top:16px}
+  .svc-row:hover .svc-idx{color:#D4AF37}
+  .svc-row:hover .svc-title{color:#fff;transform:translateX(14px)}
+  .svc-row:hover .svc-img{opacity:.5}
+  .svc-row .svc-title{transition:transform .45s cubic-bezier(.2,.7,.2,1),color .45s ease}
+  .svc-row .svc-idx{transition:color .45s ease}
+  .svc-row .svc-img{transition:opacity .5s ease}
+  .gal:hover .gal-img{transform:scale(1.07)}
+  .gal-img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+  /* expanding-panel gallery */
+  [data-gal-panels]{display:flex;gap:12px;height:clamp(420px,64vh,600px)}
+  .gpanel{position:relative;flex:1 1 0%;min-width:0;overflow:hidden;cursor:pointer;border:1px solid rgba(239,235,225,.07);filter:grayscale(.55) brightness(.62);transition:flex-grow .7s cubic-bezier(.16,1,.3,1),filter .7s ease,border-color .7s ease}
+  .gpanel.is-active, [data-gal-panels] .gpanel:hover{flex-grow:4.6;filter:grayscale(0) brightness(1);border-color:rgba(212,175,55,.45)}
+  [data-gal-panels]:hover .gpanel:not(:hover){flex-grow:.55;filter:grayscale(.55) brightness(.62);border-color:rgba(239,235,225,.07)}
+  .gpanel .gp-img{position:absolute;inset:0;width:100%;height:100%;transform:scale(1.12);transition:transform 1s cubic-bezier(.16,1,.3,1)}
+  .gpanel.is-active .gp-img, [data-gal-panels] .gpanel:hover .gp-img{transform:scale(1.02)}
+  [data-gal-panels]:hover .gpanel:not(:hover) .gp-img{transform:scale(1.12)}
+  .gpanel .gp-img image-slot{display:block}
+  .gpanel .gp-num{position:absolute;top:18px;left:20px;font-family:'Bricolage Grotesque';font-weight:800;font-size:14px;color:rgba(239,235,225,.55);z-index:3;transition:color .5s ease}
+  .gpanel.is-active .gp-num, [data-gal-panels] .gpanel:hover .gp-num{color:#D4AF37}
+  [data-gal-panels]:hover .gpanel:not(:hover) .gp-num{color:rgba(239,235,225,.55)}
+  .gpanel .gp-vlabel{position:absolute;bottom:24px;left:50%;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(15px,1.4vw,20px);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;color:rgba(239,235,225,.92);z-index:3;transition:opacity .4s ease}
+  .gpanel.is-active .gp-vlabel, [data-gal-panels] .gpanel:hover .gp-vlabel{opacity:0}
+  [data-gal-panels]:hover .gpanel:not(:hover) .gp-vlabel{opacity:1}
+  .gpanel .gp-meta{position:absolute;left:0;right:0;bottom:0;padding:30px 32px;z-index:3;opacity:0;transform:translateY(20px);transition:opacity .55s ease .15s,transform .55s cubic-bezier(.16,1,.3,1) .15s;pointer-events:none}
+  .gpanel .gp-meta>div{overflow-wrap:anywhere}
+  .gpanel.is-active .gp-meta, [data-gal-panels] .gpanel:hover .gp-meta{opacity:1;transform:translateY(0)}
+  [data-gal-panels]:hover .gpanel:not(:hover) .gp-meta{opacity:0;transform:translateY(20px);transition-delay:0s}
+  .gpanel .gp-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,5,.45) 0%,rgba(7,6,5,.12) 32%,rgba(7,6,5,.32) 100%);z-index:2;pointer-events:none;transition:background .6s ease}
+  .gpanel.is-active .gp-shade, [data-gal-panels] .gpanel:hover .gp-shade{background:linear-gradient(180deg,rgba(7,6,5,.5) 0%,transparent 30%,transparent 52%,rgba(7,6,5,.92) 100%)}
+  [data-gal-panels]:hover .gpanel:not(:hover) .gp-shade{background:linear-gradient(180deg,rgba(7,6,5,.45) 0%,rgba(7,6,5,.12) 32%,rgba(7,6,5,.32) 100%)}
+  @media (max-width:760px){ [data-gal-panels]{flex-direction:column;height:auto} .gpanel{height:120px} .gpanel.is-active{height:340px} .gpanel .gp-vlabel{writing-mode:horizontal-tb;transform:translateX(-50%);bottom:18px} }
+  #preloader{position:fixed;inset:0;z-index:1000;background:#070605;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:28px}
+  #preloader .pl-bar{width:min(60vw,420px);height:2px;background:rgba(239,235,225,.12);overflow:hidden}
+  #preloader .pl-fill{height:100%;width:0;background:linear-gradient(90deg,#9c7b1e,#f3dd8e)}
+  .curtain{position:fixed;left:0;right:0;z-index:999;background:#070605;pointer-events:none}
+</style>
+</helmet>
+
+<div data-app style="position:relative;width:100%;background:#070605">
+
+<div class="grain"></div>
+
+<!-- preloader -->
+<div id="preloader">
+  <div style="display:flex;align-items:center;gap:13px">
+    <div style="width:34px;height:34px;border:1.5px solid #D4AF37;display:flex;align-items:center;justify-content:center;transform:rotate(45deg)"><div style="width:11px;height:11px;background:#D4AF37"></div></div>
+    <span style="font-family:'Bricolage Grotesque';font-weight:800;font-size:24px;letter-spacing:3px">AUTOHAUS<span style="color:#D4AF37">.</span></span>
+  </div>
+  <div class="pl-bar"><div class="pl-fill" data-pl-fill></div></div>
+  <div style="display:flex;justify-content:space-between;width:min(60vw,420px);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(239,235,225,.45)"><span>Stuttgart · Est. 1989</span><span><span data-pl-num>0</span>%</span></div>
+</div>
+<div class="curtain" data-curtain style="top:0;height:50vh"></div>
+<div class="curtain" data-curtain-b style="bottom:0;height:50vh"></div>
+
+<!-- cursor + progress -->
+<div data-cursor-ring style="position:fixed;top:0;left:0;width:42px;height:42px;border:1px solid rgba(212,175,55,.8);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:9999;transition:width .25s ease,height .25s ease,background .25s ease;mix-blend-mode:difference;opacity:0"></div>
+<div data-cursor-dot style="position:fixed;top:0;left:0;width:5px;height:5px;background:#D4AF37;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:9999;opacity:0"></div>
+<div style="position:fixed;top:0;left:0;right:0;height:2px;z-index:200;background:transparent"><div data-progress style="height:100%;width:0;background:linear-gradient(90deg,#D4AF37,#f0d77a);box-shadow:0 0 12px rgba(212,175,55,.6)"></div></div>
+
+<!-- ============ NAV ============ -->
+<nav data-nav data-screen-label="Nav" style="position:fixed;top:0;left:0;right:0;z-index:120;transition:background .45s ease,backdrop-filter .45s ease,border-color .45s ease">
+  <!-- utility strip -->
+  <div data-nav-util style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 clamp(24px,5vw,72px);height:38px;overflow:hidden;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(239,235,225,.5);border-bottom:1px solid rgba(239,235,225,.07);background:rgba(6,5,4,.5);transition:height .4s ease,opacity .35s ease,border-color .4s ease">
+    <div style="display:flex;align-items:center;gap:22px">
+      <span style="display:flex;align-items:center;gap:7px"><span style="color:#D4AF37">◈</span>Königstraße 1, Stuttgart</span>
+      <span data-util-hide style="display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;border-radius:50%;background:{{ footer.dot }};box-shadow:0 0 8px {{ footer.dot }}"></span>{{ footer.status }} · {{ footer.time }} Uhr</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:22px">
+      <a href="tel:+497112400000" data-cursor style="color:rgba(239,235,225,.7);text-decoration:none;transition:color .25s" style-hover="color:#D4AF37">+49 711 240 0000</a>
+      <span data-util-hide style="display:flex;align-items:center;gap:10px"><a href="#" data-cursor style="color:#D4AF37;text-decoration:none">DE</a><span style="opacity:.3">/</span><a href="#" data-cursor style="color:rgba(239,235,225,.5);text-decoration:none;transition:color .25s" style-hover="color:#fff">EN</a></span>
+    </div>
+  </div>
+
+  <!-- main bar -->
+  <div data-nav-main style="display:flex;align-items:center;justify-content:space-between;gap:28px;padding:18px clamp(24px,5vw,72px);transition:padding .45s ease">
+    <a href="#hero" data-cursor style="display:flex;align-items:center;gap:13px;text-decoration:none;flex:none">
+      <div style="width:30px;height:30px;border:1.5px solid #D4AF37;display:flex;align-items:center;justify-content:center;transform:rotate(45deg)"><div style="width:9px;height:9px;background:#D4AF37"></div></div>
+      <span style="font-family:'Bricolage Grotesque';font-weight:800;font-size:20px;letter-spacing:2px;color:#EFEBE1">AUTOHAUS<span style="color:#D4AF37">.</span></span>
+    </a>
+
+    <div style="display:flex;align-items:center;gap:30px" onMouseLeave="{{ nav.scheduleClose }}">
+      <div onMouseEnter="{{ nav.openCollection }}" style="position:relative;display:flex;align-items:center">
+        <a href="#collection" data-cursor onClick="{{ nav.toggleCollection }}" style="display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:{{ nav.colorCollection }};text-decoration:none;font-weight:500;transition:color .25s">Kollektion<span style="font-size:9px;transition:transform .35s ease;transform:{{ nav.caretCollection }};color:#D4AF37">▼</span></a>
+      </div>
+      <div onMouseEnter="{{ nav.openInventory }}" style="position:relative;display:flex;align-items:center">
+        <a href="#inventory" data-cursor onClick="{{ nav.toggleInventory }}" style="display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:{{ nav.colorInventory }};text-decoration:none;font-weight:500;transition:color .25s">Bestand<span style="font-size:9px;transition:transform .35s ease;transform:{{ nav.caretInventory }};color:#D4AF37">▼</span></a>
+      </div>
+      <div onMouseEnter="{{ nav.openService }}" style="position:relative;display:flex;align-items:center">
+        <a href="#services" data-cursor onClick="{{ nav.toggleService }}" style="display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:{{ nav.colorService }};text-decoration:none;font-weight:500;transition:color .25s">Service<span style="font-size:9px;transition:transform .35s ease;transform:{{ nav.caretService }};color:#D4AF37">▼</span></a>
+      </div>
+      <div onMouseEnter="{{ nav.openShowroom }}" style="position:relative;display:flex;align-items:center">
+        <a href="#gallery" data-cursor onClick="{{ nav.toggleShowroom }}" style="display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:{{ nav.colorShowroom }};text-decoration:none;font-weight:500;transition:color .25s">Showroom<span style="font-size:9px;transition:transform .35s ease;transform:{{ nav.caretShowroom }};color:#D4AF37">▼</span></a>
+      </div>
+      <a href="#contact" data-cursor onMouseEnter="{{ nav.keepOpen }}" style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.65);text-decoration:none;font-weight:500;transition:color .25s" style-hover="color:#fff">Kontakt</a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:14px;flex:none">
+      <button data-cursor onClick="{{ nav.toggleSearch }}" aria-label="Suche" style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(239,235,225,.18);background:transparent;color:rgba(239,235,225,.8);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:border-color .3s,color .3s" style-hover="border-color:#D4AF37;color:#D4AF37">⌕</button>
+      <a href="#contact" data-cursor style="display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#0A0A0A;background:#D4AF37;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:100px;white-space:nowrap" style-hover="background:#fff">Termin buchen<span style="font-size:13px">→</span></a>
+    </div>
+  </div>
+
+  <!-- MEGA: Kollektion -->
+  <div onMouseEnter="{{ nav.keepOpen }}" onMouseLeave="{{ nav.scheduleClose }}" style="{{ nav.styleCollection }}">
+    <div style="max-width:1440px;margin:0 auto;padding:36px clamp(24px,5vw,72px) 40px;display:grid;grid-template-columns:repeat(4,1fr) 1.2fr;gap:30px">
+      <sc-for list="{{ nav.megaCats }}" as="col" hint-placeholder-count="4">
+        <div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid rgba(239,235,225,.1)"><span style="font-family:'Bricolage Grotesque';font-weight:800;font-size:15px;letter-spacing:.5px;text-transform:uppercase;color:#EFEBE1">{{ col.cat }}</span><span style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:rgba(239,235,225,.4)">{{ col.count }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <sc-for list="{{ col.items }}" as="m" hint-placeholder-count="2">
+              <div data-cursor onClick="{{ m.click }}" style="display:flex;align-items:center;gap:12px;padding:9px 10px;margin:0 -10px;border-radius:10px;cursor:pointer;transition:background .25s ease" style-hover="background:rgba(212,175,55,.1)">
+                <div style="width:52px;height:34px;border-radius:6px;overflow:hidden;flex:none;position:relative;background:#161310"><image-slot id="mega-{{ m.name }}" src="{{ m.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" placeholder=""></image-slot></div>
+                <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#EFEBE1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.name }}</div><div style="font-size:11px;color:#D4AF37">{{ m.price }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <!-- featured promo -->
+      <div data-cursor onClick="{{ nav.megaFeatured.click }}" style="position:relative;border-radius:14px;overflow:hidden;cursor:pointer;min-height:200px;background:#161310">
+        <image-slot id="mega-feat" src="{{ nav.megaFeatured.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" position="50% 50%" placeholder=""></image-slot>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,7,5,.1),rgba(8,7,5,.88))"></div>
+        <div style="position:absolute;top:14px;left:14px;background:#D4AF37;color:#0A0A0A;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:5px 10px;border-radius:100px">Limitiert</div>
+        <div style="position:absolute;left:16px;right:16px;bottom:14px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:-.3px">{{ nav.megaFeatured.name }}</div><div style="font-size:11px;color:rgba(239,235,225,.6);margin-top:2px">{{ nav.megaFeatured.line }}</div><div style="margin-top:8px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#D4AF37;font-weight:600">Ansehen →</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEGA: Bestand -->
+  <div onMouseEnter="{{ nav.keepOpen }}" onMouseLeave="{{ nav.scheduleClose }}" style="{{ nav.styleInventory }}">
+    <div style="max-width:1440px;margin:0 auto;padding:36px clamp(24px,5vw,72px) 40px;display:grid;grid-template-columns:1.4fr 1fr;gap:44px">
+      <div>
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4AF37;margin-bottom:20px">Nach Karosserie filtern</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <sc-for list="{{ nav.invCats }}" as="c" hint-placeholder-count="5">
+            <div data-cursor onClick="{{ c.click }}" style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border:1px solid rgba(239,235,225,.1);border-radius:12px;cursor:pointer;transition:border-color .25s,background .25s" style-hover="border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.08)">
+              <span style="font-family:'Bricolage Grotesque';font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:-.3px;color:#EFEBE1">{{ c.name }}</span>
+              <span style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:rgba(239,235,225,.45)">{{ c.count }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div data-cursor onClick="{{ nav.invFresh.open }}" style="position:relative;border-radius:14px;overflow:hidden;cursor:pointer;min-height:210px;background:#161310">
+        <image-slot id="nav-fresh" src="{{ nav.invFresh.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" position="50% 50%" placeholder=""></image-slot>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,7,5,.1),rgba(8,7,5,.9))"></div>
+        <div style="position:absolute;top:14px;left:14px;background:#D4AF37;color:#0A0A0A;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:5px 10px;border-radius:100px">Neu eingetroffen</div>
+        <div style="position:absolute;left:18px;right:18px;bottom:16px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:-.3px">{{ nav.invFresh.name }}</div><div style="font-size:11px;color:rgba(239,235,225,.6);margin-top:2px">{{ nav.invFresh.line }}</div><div style="margin-top:8px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#D4AF37;font-weight:600">Jetzt ansehen →</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEGA: Service -->
+  <div onMouseEnter="{{ nav.keepOpen }}" onMouseLeave="{{ nav.scheduleClose }}" style="{{ nav.styleService }}">
+    <div style="max-width:1440px;margin:0 auto;padding:36px clamp(24px,5vw,72px) 40px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px"><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4AF37">Mehr als ein Kauf</div><span style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(239,235,225,.4)">Vier Säulen exzellenten Service</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+        <sc-for list="{{ nav.svcItems }}" as="s" hint-placeholder-count="4">
+          <div data-cursor onClick="{{ s.click }}" style="position:relative;border:1px solid rgba(239,235,225,.1);border-radius:12px;padding:22px 20px;min-height:150px;display:flex;flex-direction:column;cursor:pointer;transition:border-color .25s,background .25s" style-hover="border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.06)">
+            <span style="font-family:'Bricolage Grotesque';font-weight:800;font-size:14px;color:#D4AF37;margin-bottom:auto">{{ s.num }}</span>
+            <h4 style="font-family:'Bricolage Grotesque';font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:-.3px;margin:18px 0 8px;color:#EFEBE1">{{ s.title }}</h4>
+            <p style="font-size:12px;line-height:1.55;color:rgba(239,235,225,.55);font-weight:300">{{ s.desc }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEGA: Showroom -->
+  <div onMouseEnter="{{ nav.keepOpen }}" onMouseLeave="{{ nav.scheduleClose }}" style="{{ nav.styleShowroom }}">
+    <div style="max-width:1440px;margin:0 auto;padding:36px clamp(24px,5vw,72px) 40px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px"><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4AF37">Der Showroom · 1.200 m²</div><span style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(239,235,225,.4)">Königstraße 1, Stuttgart</span></div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px">
+        <sc-for list="{{ nav.showAreas }}" as="a" hint-placeholder-count="6">
+          <div data-cursor onClick="{{ a.click }}" style="position:relative;border-radius:12px;overflow:hidden;cursor:pointer;height:150px;background:#161310;border:1px solid rgba(239,235,225,.08);transition:border-color .3s ease" style-hover="border-color:rgba(212,175,55,.5)">
+            <image-slot id="nav-area-{{ a.num }}" src="{{ a.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" placeholder=""></image-slot>
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(8,7,5,.9))"></div>
+            <span style="position:absolute;top:12px;left:12px;font-family:'Bricolage Grotesque';font-weight:800;font-size:12px;color:rgba(239,235,225,.6)">{{ a.num }}</span>
+            <span style="position:absolute;left:12px;right:12px;bottom:12px;font-family:'Bricolage Grotesque';font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:-.2px;line-height:1.05">{{ a.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH PANEL -->
+  <div style="{{ nav.searchStyle }}">
+    <div style="max-width:1440px;margin:0 auto;padding:30px clamp(24px,5vw,72px) 34px">
+      <div style="display:flex;align-items:center;gap:16px;border-bottom:1px solid rgba(239,235,225,.18);padding-bottom:16px">
+        <span style="font-size:22px;color:#D4AF37">⌕</span>
+        <input data-nav-search-input value="{{ nav.searchQ }}" onInput="{{ nav.onSearch }}" placeholder="Modell, Karosserie oder Ausstattung suchen…" style="flex:1;background:transparent;border:none;outline:none;color:#fff;font-family:'Bricolage Grotesque';font-weight:600;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.5px"/>
+        <button data-cursor onClick="{{ nav.toggleSearch }}" aria-label="Schließen" style="width:38px;height:38px;border-radius:50%;border:1px solid rgba(239,235,225,.2);background:transparent;color:rgba(239,235,225,.7);cursor:pointer;font-size:14px">✕</button>
+      </div>
+      <sc-if value="{{ nav.hasHits }}" hint-placeholder-val="">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px">
+          <sc-for list="{{ nav.searchHits }}" as="h" hint-placeholder-count="3">
+            <div data-cursor onClick="{{ h.click }}" style="cursor:pointer;border:1px solid rgba(239,235,225,.1);border-radius:12px;overflow:hidden;transition:border-color .3s ease" style-hover="border-color:rgba(212,175,55,.5)">
+              <div style="position:relative;height:80px;background:#161310"><image-slot id="srch-{{ h.name }}" src="{{ h.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" placeholder=""></image-slot></div>
+              <div style="padding:10px 12px"><div style="font-size:13px;font-weight:600;color:#EFEBE1">{{ h.name }}</div><div style="font-size:11px;color:#D4AF37;margin-top:2px">{{ h.price }}</div></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ nav.noHits }}" hint-placeholder-val="">
+        <p style="margin-top:22px;font-size:14px;color:rgba(239,235,225,.5)">Keine Treffer — versuchen Sie „Coupé", „Elektro" oder „GT".</p>
+      </sc-if>
+      <sc-if value="{{ nav.searchQ }}" hint-placeholder-val="">
+        <div style="margin-top:0"></div>
+      </sc-if>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap"><span style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.4)">Beliebt:</span><span style="font-size:12px;color:rgba(239,235,225,.65);border:1px solid rgba(239,235,225,.14);border-radius:100px;padding:6px 14px">Coupé</span><span style="font-size:12px;color:rgba(239,235,225,.65);border:1px solid rgba(239,235,225,.14);border-radius:100px;padding:6px 14px">Elektro</span><span style="font-size:12px;color:rgba(239,235,225,.65);border:1px solid rgba(239,235,225,.14);border-radius:100px;padding:6px 14px">Limitiert</span></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO (full-bleed cinematic) ============ -->
+<section id="hero" data-hero-root data-screen-label="Hero" style="position:relative;height:100vh;min-height:760px;width:100%;overflow:hidden;background:#060606">
+  <div data-hero-car style="position:absolute;inset:0;z-index:0;will-change:transform">
+    <sc-for list="{{ heroLayers }}" as="L" hint-placeholder-count="3">
+      <div style="{{ L.style }}"><image-slot id="{{ L.slot }}" src="{{ L.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" position="50% 50%" placeholder="Vollbild-Kinobild ablegen"></image-slot></div>
+    </sc-for>
+    <div data-hero-glow style="position:absolute;inset:0;z-index:-1;background:{{ hero.glow }}"></div>
+    <div style="position:absolute;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(40% 46% at 26% 30%,rgba(212,175,55,.18),transparent 60%),radial-gradient(36% 42% at 78% 24%,rgba(140,104,30,.24),transparent 62%),radial-gradient(60% 60% at 50% 88%,rgba(30,26,16,.6),transparent 72%);animation:meshdrift 18s ease-in-out infinite;filter:blur(22px)"></div>
+  </div>
+  <div style="position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(6,6,6,.72) 0%,transparent 20%,transparent 42%,rgba(6,6,6,.6) 72%,rgba(6,6,6,.97) 100%)"></div>
+  <div style="position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(75% 55% at 50% 102%,rgba(212,175,55,.20),transparent 70%)"></div>
+  <div style="position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(125% 100% at 50% 38%,transparent 52%,rgba(0,0,0,.62) 100%)"></div>
+  <div style="position:absolute;top:0;bottom:0;left:0;width:30%;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(212,175,55,.06),transparent);animation:sweep 11s ease-in-out infinite"></div>
+
+  <div style="position:absolute;top:clamp(86px,12vh,118px);left:0;right:0;z-index:5;display:flex;justify-content:space-between;padding:0 clamp(24px,5vw,72px);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(239,235,225,.45)">
+    <span>N 48.7758° · E 9.1829°</span><span>Stuttgart — Deutschland</span>
+  </div>
+  <div style="position:absolute;left:clamp(24px,5vw,72px);bottom:clamp(150px,20vh,210px);z-index:6;display:flex;align-items:center;gap:10px">
+    <div style="width:1px;height:34px;background:linear-gradient(180deg,#D4AF37,transparent);animation:scrollpulse 1.4s ease-in-out infinite alternate"></div>
+    <span style="font-size:10px;letter-spacing:3px;color:rgba(239,235,225,.45);text-transform:uppercase">Scroll</span>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:clamp(120px,18vh,176px);z-index:6;padding:0 clamp(24px,5vw,72px)">
+    <div style="max-width:1440px;margin:0 auto">
+      <div data-hero-kicker style="display:flex;align-items:center;gap:14px;margin-bottom:22px">
+        <div style="width:46px;height:1px;background:#D4AF37"></div>
+        <span style="font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#D4AF37;font-weight:600">{{ hero.kicker }}</span>
+      </div>
+      <h1 data-hero-title style="font-size:clamp(52px,9.5vw,168px);line-height:.86;letter-spacing:-4px;text-transform:uppercase;max-width:14ch;text-shadow:0 24px 80px rgba(0,0,0,.6)">
+        <span class="clip-line">{{ hero.t1 }}</span>
+        <span class="clip-line gold-text">{{ hero.accent }}</span>
+      </h1>
+      <div data-hero-cta style="display:flex;gap:16px;align-items:center;margin-top:34px;flex-wrap:wrap">
+        <a href="#collection" data-cursor style="display:inline-flex;align-items:center;gap:12px;background:#D4AF37;color:#0A0A0A;font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:19px 32px;border-radius:100px;text-decoration:none;box-shadow:0 16px 50px rgba(212,175,55,.32);transition:background .3s ease" style-hover="background:#fff">Kollektion entdecken →</a>
+        <a href="#contact" data-cursor style="display:inline-flex;align-items:center;gap:12px;border:1px solid rgba(239,235,225,.28);color:#EFEBE1;font-weight:600;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:18px 28px;border-radius:100px;text-decoration:none;backdrop-filter:blur(6px);transition:border-color .3s,color .3s,background .3s" style-hover="border-color:#D4AF37;color:#D4AF37;background:rgba(212,175,55,.08)">Probefahrt buchen</a>
+      </div>
+    </div>
+  </div>
+
+  <div data-hero-hud style="position:absolute;left:0;right:0;bottom:0;z-index:6;border-top:1px solid rgba(212,175,55,.22);background:linear-gradient(180deg,rgba(20,18,12,.66),rgba(8,8,8,.82));backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)">
+    <div style="max-width:1440px;margin:0 auto;padding:18px clamp(24px,5vw,72px);display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap">
+      <div data-cursor onClick="{{ hero.open }}" style="cursor:pointer;display:flex;align-items:baseline;gap:16px;min-width:230px">
+        <h3 data-hero-model style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(20px,2vw,28px);letter-spacing:-1px;text-transform:uppercase">{{ hero.name }}</h3>
+        <span style="color:#D4AF37;font-weight:700;font-size:15px">{{ hero.price }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:clamp(20px,3vw,52px)">
+        <div style="text-align:center"><div style="font-family:'Bricolage Grotesque';font-weight:700;font-size:clamp(18px,1.8vw,24px)">{{ hero.power }}</div><div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-top:2px">PS</div></div>
+        <div style="width:1px;height:30px;background:rgba(239,235,225,.12)"></div>
+        <div style="text-align:center"><div style="font-family:'Bricolage Grotesque';font-weight:700;font-size:clamp(18px,1.8vw,24px)">{{ hero.accel }}<span style="font-size:12px">s</span></div><div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-top:2px">0–100</div></div>
+        <div style="width:1px;height:30px;background:rgba(239,235,225,.12)"></div>
+        <div style="text-align:center"><div style="font-family:'Bricolage Grotesque';font-weight:700;font-size:clamp(18px,1.8vw,24px)">{{ hero.top }}</div><div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-top:2px">km/h</div></div>
+      </div>
+      <div data-hero-index style="display:flex;align-items:center;gap:16px">
+        <sc-for list="{{ heroDots }}" as="d" hint-placeholder-count="3">
+          <div data-cursor onClick="{{ d.click }}" style="{{ d.indexStyle }}"><span style="font-family:'Hanken Grotesk';font-size:11px;letter-spacing:1px">{{ d.num }}</span><div style="{{ d.barStyle }}"></div></div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- marquee -->
+<div style="background:#D4AF37;color:#0A0A0A;overflow:hidden;white-space:nowrap;padding:13px 0">
+  <div data-marquee style="display:inline-block;font-family:'Bricolage Grotesque';font-weight:700;font-size:14px;letter-spacing:3px;text-transform:uppercase">
+    <span style="padding:0 26px">Präzision</span>✦<span style="padding:0 26px">Handgefertigt</span>✦<span style="padding:0 26px">Performance</span>✦<span style="padding:0 26px">Exklusivität</span>✦<span style="padding:0 26px">Meisterwerk</span>✦<span style="padding:0 26px">Präzision</span>✦<span style="padding:0 26px">Handgefertigt</span>✦<span style="padding:0 26px">Performance</span>✦<span style="padding:0 26px">Exklusivität</span>✦<span style="padding:0 26px">Meisterwerk</span>✦
+  </div>
+</div>
+
+<!-- ============ MANIFESTO ============ -->
+<section data-screen-label="Manifest" style="position:relative;padding:clamp(90px,16vh,200px) 0;overflow:hidden">
+  <div data-par="14" style="position:absolute;inset:-15% -5%;pointer-events:none;background:radial-gradient(40% 50% at 80% 26%,rgba(212,175,55,.12),transparent 62%),radial-gradient(44% 50% at 12% 80%,rgba(140,104,30,.12),transparent 64%)"></div>
+  <div style="position:relative;max-width:1320px;margin:0 auto;padding:0 clamp(24px,5vw,72px)">
+    <div class="reveal" style="display:flex;align-items:center;gap:14px;margin-bottom:40px"><div style="width:34px;height:1px;background:#D4AF37"></div><span style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#D4AF37;font-weight:600">[ 01 ] Manufaktur seit 1989</span></div>
+    <h2 class="reveal" style="font-size:clamp(34px,5.4vw,88px);line-height:1.02;letter-spacing:-2.5px;text-transform:uppercase;max-width:18ch;text-wrap:balance">Wir bauen keine Autos. Wir kuratieren <span class="gold-text">Meisterwerke</span> für jene, die das Außergewöhnliche verlangen.</h2>
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(239,235,225,.08);border:1px solid rgba(239,235,225,.08);margin-top:clamp(56px,8vh,90px)">
+      <div style="background:#070605;padding:clamp(28px,3.4vw,46px) 26px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(40px,5vw,72px);line-height:.9;color:#D4AF37"><span data-count="35">0</span></div><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.5);margin-top:12px">Jahre Erfahrung</div></div>
+      <div style="background:#070605;padding:clamp(28px,3.4vw,46px) 26px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(40px,5vw,72px);line-height:.9"><span data-count="2400">0</span></div><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.5);margin-top:12px">Ausgeliefert</div></div>
+      <div style="background:#070605;padding:clamp(28px,3.4vw,46px) 26px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(40px,5vw,72px);line-height:.9"><span data-count="320">0</span></div><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.5);margin-top:12px">Punkte-Check</div></div>
+      <div style="background:#070605;padding:clamp(28px,3.4vw,46px) 26px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(40px,5vw,72px);line-height:.9"><span data-count="14">0</span></div><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.5);margin-top:12px">Werkstätten</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- kinetic band -->
+<section style="background:#070605;padding:clamp(40px,7vh,84px) 0;overflow:hidden;border-top:1px solid rgba(239,235,225,.06);border-bottom:1px solid rgba(239,235,225,.06)">
+  <div data-kinetic="1" style="white-space:nowrap;font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(46px,9vw,140px);line-height:1;letter-spacing:-3px;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(239,235,225,.16)">Performance — Präzision — Eleganz — Performance — Präzision — Eleganz — Performance — Präzision — Eleganz —</div>
+  <div data-kinetic="-1" class="gold-text" style="white-space:nowrap;font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(46px,9vw,140px);line-height:1;letter-spacing:-3px;text-transform:uppercase;margin-top:6px">Handgefertigt ✦ Exklusiv ✦ Handgefertigt ✦ Exklusiv ✦ Handgefertigt ✦ Exklusiv ✦ Handgefertigt ✦ Exklusiv ✦</div>
+</section>
+
+<!-- ============ COLLECTION ============ -->
+<section id="collection" data-screen-label="Collection" style="position:relative;padding:clamp(80px,12vh,150px) 0;overflow:hidden">
+  <div data-par="12" style="position:absolute;inset:-10% -5%;pointer-events:none;background:radial-gradient(42% 50% at 18% 30%,rgba(212,175,55,.10),transparent 62%),radial-gradient(40% 46% at 86% 70%,rgba(140,104,30,.12),transparent 64%)"></div>
+  <div style="position:relative;max-width:1440px;margin:0 auto;padding:0 clamp(24px,5vw,72px)">
+    <div class="reveal" style="display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:46px">
+      <div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px"><div style="width:34px;height:1px;background:#D4AF37"></div><span style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#D4AF37;font-weight:600">[ 02 ] Die Kollektion</span></div>
+        <h2 style="font-size:clamp(44px,6.6vw,92px);line-height:.88;letter-spacing:-3px;text-transform:uppercase">Sechs<br><span class="gold-text">Meisterwerke</span></h2>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;align-items:flex-end">
+        <p style="max-width:300px;font-size:14px;line-height:1.7;color:rgba(239,235,225,.55);font-weight:300;text-align:right">Ziehen Sie, um die Sammlung zu durchstreifen. Jedes Fahrzeug von Meisterhand verlesen.</p>
+        <div style="display:flex;gap:10px">
+          <button data-cursor onClick="{{ railPrev }}" style="width:52px;height:52px;border:1px solid rgba(239,235,225,.2);background:transparent;color:#EFEBE1;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .3s ease" style-hover="border-color:#D4AF37;color:#D4AF37">←</button>
+          <button data-cursor onClick="{{ railNext }}" style="width:52px;height:52px;border:1px solid rgba(239,235,225,.2);background:transparent;color:#EFEBE1;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .3s ease" style-hover="border-color:#D4AF37;color:#D4AF37">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div data-rail style="position:relative;display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 clamp(24px,5vw,72px);cursor:grab">
+    <sc-for list="{{ collection }}" as="car" hint-placeholder-count="4">
+      <div data-rail-card data-tilt data-cursor onClick="{{ car.open }}" style="scroll-snap-align:start;flex:none;width:clamp(340px,32vw,440px);height:clamp(470px,60vh,580px);position:relative;overflow:hidden;background:{{ car.bg }};border:1px solid rgba(239,235,225,.08)" style-hover="border-color:rgba(212,175,55,.6);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(212,175,55,.12)">
+        <div data-tilt-inner style="position:absolute;inset:0"><image-slot id="{{ car.slot }}" src="{{ car.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" position="50% 50%" placeholder="Fahrzeugbild"></image-slot></div>
+        <div style="position:absolute;inset:0;background:{{ car.glow }};pointer-events:none"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,8,.5) 0%,transparent 28%,transparent 44%,rgba(8,8,8,.92) 100%);pointer-events:none"></div>
+        <div style="position:absolute;top:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;z-index:2">
+          <span style="font-family:'Bricolage Grotesque';font-weight:800;font-size:44px;line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(239,235,225,.35)">{{ car.idx }}</span>
+          <sc-if value="{{ car.tag }}" hint-placeholder-val="x"><span style="background:#D4AF37;color:#0A0A0A;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:6px 12px">{{ car.tag }}</span></sc-if>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;padding:30px 28px;z-index:2">
+          <p style="font-size:11px;letter-spacing:1.5px;color:rgba(239,235,225,.6);text-transform:uppercase;margin-bottom:8px">{{ car.line }}</p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px">
+            <h3 style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(28px,2.6vw,38px);text-transform:uppercase;letter-spacing:-1px;line-height:.9">{{ car.name }}</h3>
+            <span style="color:#D4AF37;font-weight:700;font-size:17px;white-space:nowrap">{{ car.price }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;border-top:1px solid rgba(239,235,225,.16);padding-top:16px">
+            <span style="font-size:13px;color:rgba(239,235,225,.8);font-weight:500">{{ car.power }} PS</span>
+            <span style="width:3px;height:3px;border-radius:50%;background:rgba(239,235,225,.3)"></span>
+            <span style="font-size:13px;color:rgba(239,235,225,.8);font-weight:500">{{ car.accel }}s</span>
+            <span style="width:3px;height:3px;border-radius:50%;background:rgba(239,235,225,.3)"></span>
+            <span style="font-size:13px;color:rgba(239,235,225,.8);font-weight:500">{{ car.top }} km/h</span>
+            <span style="margin-left:auto;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#D4AF37;font-weight:600">Details →</span>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+    <div style="flex:none;width:clamp(24px,5vw,72px)"></div>
+  </div>
+  <div style="max-width:1440px;margin:30px auto 0;padding:0 clamp(24px,5vw,72px)"><div style="height:2px;background:rgba(239,235,225,.1)"><div data-rail-prog style="height:100%;width:18%;background:#D4AF37;transition:width .12s linear"></div></div></div>
+</section>
+
+<!-- ============ SPOTLIGHT (sticky) ============ -->
+<section data-screen-label="Spotlight" style="position:relative;background:#0b0a08;border-top:1px solid rgba(239,235,225,.06)">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(24px,5vw,72px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px)">
+    <div style="position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center">
+      <div style="position:relative;width:100%;height:66vh;max-height:580px;background:{{ featured.bg }};border:1px solid rgba(239,235,225,.07);overflow:hidden">
+        <span style="position:absolute;top:22px;left:24px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4AF37;z-index:2">Im Fokus — Limitiert</span>
+        <div data-par="8" style="position:absolute;inset:0;background:{{ featured.glow }}"></div>
+        <image-slot id="{{ featured.slot }}" src="{{ featured.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" position="50% 50%" placeholder="Tempest RS — Bild ablegen"></image-slot>
+        <div style="position:absolute;top:0;left:0;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);filter:blur(4px);animation:sheen 6s ease-in-out infinite;mix-blend-mode:overlay"></div>
+      </div>
+    </div>
+    <div style="padding:clamp(80px,14vh,160px) 0;display:flex;flex-direction:column;justify-content:center;gap:clamp(40px,8vh,90px)">
+      <div class="reveal">
+        <div style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#D4AF37;font-weight:600;margin-bottom:16px">[ 03 ] Spotlight</div>
+        <h2 style="font-size:clamp(42px,5.5vw,76px);line-height:.92;letter-spacing:-2px;text-transform:uppercase">Tempest<br><span class="gold-text">RS</span></h2>
+        <p style="font-size:16px;line-height:1.8;color:rgba(239,235,225,.6);font-weight:300;max-width:440px;margin-top:22px">690 PS aus handgeschmiedetem Carbon. Auf 340 km/h abgestimmt in unserer Manufaktur. Nur 25 Exemplare verlassen je den Showroom.</p>
+      </div>
+      <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(239,235,225,.08);border:1px solid rgba(239,235,225,.08)">
+        <div style="background:#0b0a08;padding:30px 26px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(40px,5vw,64px);line-height:.9;color:#D4AF37"><span data-count="690">0</span></div><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-top:10px">Leistung · PS</div></div>
+        <div style="background:#0b0a08;padding:30px 26px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(40px,5vw,64px);line-height:.9">340</div><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-top:10px">Spitze · km/h</div></div>
+        <div style="background:#0b0a08;padding:30px 26px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(40px,5vw,64px);line-height:.9"><span data-count="2.9">0</span><span style="font-size:24px">s</span></div><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-top:10px">0–100 km/h</div></div>
+        <div style="background:#0b0a08;padding:30px 26px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(40px,5vw,64px);line-height:.9"><span data-count="25">0</span></div><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-top:10px">Weltweit</div></div>
+      </div>
+      <a href="#contact" data-cursor class="reveal" style="align-self:flex-start;background:#D4AF37;color:#0A0A0A;font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:18px 32px;border-radius:100px;text-decoration:none;transition:background .3s ease" style-hover="background:#fff">Konfigurieren →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INVENTORY ============ -->
+<section id="inventory" data-screen-label="Inventory" style="background:#070605;border-top:1px solid rgba(239,235,225,.06)">
+  <div style="max-width:1440px;margin:0 auto;padding:clamp(80px,12vh,140px) clamp(24px,5vw,72px)">
+    <div class="reveal" style="display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:40px">
+      <div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><div style="width:34px;height:1px;background:#D4AF37"></div><span style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#D4AF37;font-weight:600">[ 04 ] Verfügbarer Bestand</span></div>
+        <h2 style="font-size:clamp(44px,6.6vw,92px);line-height:.88;letter-spacing:-3px;text-transform:uppercase">Im <span class="gold-text">Showroom</span></h2>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5"><button data-cursor onClick="{{ f.click }}" style="{{ f.style }}">{{ f.name }}</button></sc-for>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      <sc-for list="{{ inventory }}" as="car" hint-placeholder-count="6">
+        <div class="reveal" data-tilt data-cursor onClick="{{ car.open }}" style="position:relative;height:clamp(380px,46vh,470px);overflow:hidden;background:{{ car.bg }};border:1px solid rgba(239,235,225,.07)" style-hover="border-color:rgba(212,175,55,.55);box-shadow:0 26px 70px rgba(0,0,0,.5),0 0 50px rgba(212,175,55,.1)">
+          <div data-tilt-inner style="position:absolute;inset:0"><image-slot id="{{ car.slot }}" src="{{ car.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" position="50% 50%" placeholder="Fahrzeugbild"></image-slot></div>
+          <div style="position:absolute;inset:0;background:{{ car.glow }};pointer-events:none"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,8,.45) 0%,transparent 30%,transparent 46%,rgba(8,8,8,.93) 100%);pointer-events:none"></div>
+          <span style="position:absolute;top:16px;right:16px;font-size:10px;letter-spacing:1.5px;color:rgba(239,235,225,.75);text-transform:uppercase;border:1px solid rgba(239,235,225,.25);padding:5px 10px;backdrop-filter:blur(4px);z-index:2">{{ car.cat }}</span>
+          <div style="position:absolute;left:0;right:0;bottom:0;padding:26px 24px;z-index:2">
+            <p style="font-size:10px;letter-spacing:1.5px;color:rgba(239,235,225,.6);text-transform:uppercase;margin-bottom:7px">{{ car.line }}</p>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:16px">
+              <h3 style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(24px,2.2vw,30px);text-transform:uppercase;letter-spacing:-1px;line-height:.9">{{ car.name }}</h3>
+              <span style="color:#D4AF37;font-weight:700;font-size:15px;white-space:nowrap">{{ car.price }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;border-top:1px solid rgba(239,235,225,.16);padding-top:14px">
+              <span style="font-size:12px;color:rgba(239,235,225,.78);font-weight:500">{{ car.power }} PS</span>
+              <span style="width:3px;height:3px;border-radius:50%;background:rgba(239,235,225,.3)"></span>
+              <span style="font-size:12px;color:rgba(239,235,225,.78);font-weight:500">{{ car.accel }}s</span>
+              <span style="margin-left:auto;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#D4AF37;font-weight:600">Details →</span>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DETAIL OVERLAY ============ -->
+<sc-if value="{{ hasDetail }}" hint-placeholder-val="">
+  <div onClick="{{ closeDetail }}" style="position:fixed;inset:0;z-index:200;background:rgba(5,5,5,.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:clamp(16px,4vw,60px)">
+    <div style="position:relative;width:100%;max-width:1080px;max-height:90vh;overflow:auto;background:#0d0c0a;border:1px solid rgba(239,235,225,.1)">
+      <div style="position:relative;height:clamp(280px,46vh,440px);background:{{ detail.bg }};overflow:hidden">
+        <div style="position:absolute;inset:0;background:{{ detail.glow }}"></div>
+        <image-slot id="detail-hero" src="{{ detail.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" position="50% 50%" placeholder="Fahrzeugbild ablegen"></image-slot>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(13,12,10,.6) 100%)"></div>
+        <button data-cursor onClick="{{ closeDetail }}" style="position:absolute;top:18px;right:18px;width:44px;height:44px;background:rgba(0,0,0,.5);border:1px solid rgba(239,235,225,.2);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .3s ease" style-hover="border-color:#D4AF37;color:#D4AF37">✕</button>
+        <span style="position:absolute;top:20px;left:24px;background:#D4AF37;color:#0A0A0A;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:6px 12px">{{ detail.cat }}</span>
+      </div>
+      <div style="padding:clamp(28px,4vw,52px)">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:32px">
+          <div><h2 style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(36px,5vw,58px);text-transform:uppercase;letter-spacing:-1px;line-height:.95">{{ detail.name }}</h2><p style="font-size:13px;letter-spacing:1.5px;color:rgba(239,235,225,.5);text-transform:uppercase;margin-top:10px">{{ detail.line }}</p></div>
+          <div style="text-align:right"><div style="font-size:11px;letter-spacing:1.5px;color:rgba(239,235,225,.4);text-transform:uppercase;margin-bottom:4px">Ab</div><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:32px;color:#D4AF37">{{ detail.price }}</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(239,235,225,.08);border:1px solid rgba(239,235,225,.08);margin-bottom:32px">
+          <div style="background:#0d0c0a;padding:26px 22px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:36px">{{ detail.power }}</div><div style="font-size:11px;letter-spacing:1.5px;color:rgba(239,235,225,.45);text-transform:uppercase;margin-top:6px">PS</div></div>
+          <div style="background:#0d0c0a;padding:26px 22px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:36px">{{ detail.accel }}<span style="font-size:18px">s</span></div><div style="font-size:11px;letter-spacing:1.5px;color:rgba(239,235,225,.45);text-transform:uppercase;margin-top:6px">0–100</div></div>
+          <div style="background:#0d0c0a;padding:26px 22px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:36px">{{ detail.top }}</div><div style="font-size:11px;letter-spacing:1.5px;color:rgba(239,235,225,.45);text-transform:uppercase;margin-top:6px">km/h</div></div>
+        </div>
+        <p style="font-size:15px;line-height:1.8;color:rgba(239,235,225,.6);font-weight:300;max-width:680px;margin-bottom:30px">Ein Automobil ohne Kompromisse. Handgefertigtes Interieur, geschmiedete Leichtmetallräder und ein Antriebsstrang, in unserer Manufaktur in Stuttgart von Meisterhand abgestimmt.</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+          <a href="#contact" data-cursor onClick="{{ closeDetail }}" style="background:#D4AF37;color:#0A0A0A;font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:17px 32px;border-radius:100px;text-decoration:none;transition:background .3s ease" style-hover="background:#fff">Probefahrt buchen</a>
+          <a href="#contact" data-cursor onClick="{{ closeDetail }}" style="border:1px solid rgba(239,235,225,.25);color:#EFEBE1;font-weight:600;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:17px 30px;border-radius:100px;text-decoration:none;transition:all .3s ease" style-hover="border-color:#D4AF37;color:#D4AF37">Konfigurieren</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ============ SERVICES ============ -->
+<section id="services" data-screen-label="Services" style="background:#0b0a08;border-top:1px solid rgba(239,235,225,.06)">
+  <div style="max-width:1440px;margin:0 auto;padding:clamp(80px,12vh,150px) clamp(24px,5vw,72px)">
+    <div class="reveal" style="margin-bottom:50px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><div style="width:34px;height:1px;background:#D4AF37"></div><span style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#D4AF37;font-weight:600">[ 05 ] Premium Service</span></div>
+      <h2 style="font-size:clamp(44px,6.6vw,92px);line-height:.88;letter-spacing:-3px;text-transform:uppercase">Mehr als ein <span class="gold-text">Kauf</span></h2>
+    </div>
+    <div>
+      <div class="svc-row reveal" data-cursor style="position:relative;border-top:1px solid rgba(239,235,225,.1);padding:34px 0;display:flex;gap:clamp(20px,4vw,60px);align-items:flex-start;overflow:hidden">
+        <span class="svc-idx" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:18px;color:rgba(239,235,225,.4);width:50px;flex:none;padding-top:8px">01</span>
+        <div style="flex:1"><h3 class="svc-title" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(28px,3.6vw,52px);text-transform:uppercase;letter-spacing:-1px;color:rgba(239,235,225,.82)">Konfiguration</h3><div class="svc-desc"><p style="font-size:15px;line-height:1.7;color:rgba(239,235,225,.55);font-weight:300;max-width:600px">Individuelle Ausstattung bis ins kleinste Detail — Lack, Leder, geschmiedete Räder. Ein Studio-Termin mit unseren Designern.</p></div></div>
+        <span style="color:#D4AF37;font-size:24px;padding-top:8px">↗</span>
+      </div>
+      <div class="svc-row reveal" data-cursor style="position:relative;border-top:1px solid rgba(239,235,225,.1);padding:34px 0;display:flex;gap:clamp(20px,4vw,60px);align-items:flex-start;overflow:hidden">
+        <span class="svc-idx" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:18px;color:rgba(239,235,225,.4);width:50px;flex:none;padding-top:8px">02</span>
+        <div style="flex:1"><h3 class="svc-title" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(28px,3.6vw,52px);text-transform:uppercase;letter-spacing:-1px;color:rgba(239,235,225,.82)">Finanzierung</h3><div class="svc-desc"><p style="font-size:15px;line-height:1.7;color:rgba(239,235,225,.55);font-weight:300;max-width:600px">Maßgeschneiderte Leasing- und Finanzierungslösungen, diskret arrangiert für jede Struktur.</p></div></div>
+        <span style="color:#D4AF37;font-size:24px;padding-top:8px">↗</span>
+      </div>
+      <div class="svc-row reveal" data-cursor style="position:relative;border-top:1px solid rgba(239,235,225,.1);padding:34px 0;display:flex;gap:clamp(20px,4vw,60px);align-items:flex-start;overflow:hidden">
+        <span class="svc-idx" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:18px;color:rgba(239,235,225,.4);width:50px;flex:none;padding-top:8px">03</span>
+        <div style="flex:1"><h3 class="svc-title" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(28px,3.6vw,52px);text-transform:uppercase;letter-spacing:-1px;color:rgba(239,235,225,.82)">Meisterwartung</h3><div class="svc-desc"><p style="font-size:15px;line-height:1.7;color:rgba(239,235,225,.55);font-weight:300;max-width:600px">Werksgeschulte Techniker und ausschließlich Originalteile in unseren 14 Meisterwerkstätten.</p></div></div>
+        <span style="color:#D4AF37;font-size:24px;padding-top:8px">↗</span>
+      </div>
+      <div class="svc-row reveal" data-cursor style="position:relative;border-top:1px solid rgba(239,235,225,.1);border-bottom:1px solid rgba(239,235,225,.1);padding:34px 0;display:flex;gap:clamp(20px,4vw,60px);align-items:flex-start;overflow:hidden">
+        <span class="svc-idx" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:18px;color:rgba(239,235,225,.4);width:50px;flex:none;padding-top:8px">04</span>
+        <div style="flex:1"><h3 class="svc-title" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(28px,3.6vw,52px);text-transform:uppercase;letter-spacing:-1px;color:rgba(239,235,225,.82)">Concierge</h3><div class="svc-desc"><p style="font-size:15px;line-height:1.7;color:rgba(239,235,225,.55);font-weight:300;max-width:600px">Persönlicher Betreuer, Hol- und Bringservice, Probefahrt vor Ihrer Tür — rund um die Uhr.</p></div></div>
+        <span style="color:#D4AF37;font-size:24px;padding-top:8px">↗</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section id="gallery" data-screen-label="Gallery" style="background:#070605;border-top:1px solid rgba(239,235,225,.06)">
+  <div style="max-width:1440px;margin:0 auto;padding:clamp(80px,12vh,150px) clamp(24px,5vw,72px)">
+    <div class="reveal" style="display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:46px">
+      <div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><div style="width:34px;height:1px;background:#D4AF37"></div><span style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#D4AF37;font-weight:600">[ 06 ] Der Showroom</span></div>
+        <h2 style="font-size:clamp(44px,6.6vw,92px);line-height:.88;letter-spacing:-3px;text-transform:uppercase">Treten Sie <span class="gold-text">ein</span></h2>
+      </div>
+      <p style="max-width:300px;font-size:14px;line-height:1.7;color:rgba(239,235,225,.55);font-weight:300;text-align:right">Fahren Sie über die Tafeln, um durch unsere 1.200 m² Galerie zu schreiten.</p>
+    </div>
+    <div data-gal-panels class="reveal">
+      <sc-for list="{{ galleryPanels }}" as="g" hint-placeholder-count="6">
+        <div class="gpanel {{ g.activeClass }}" data-gal-panel data-cursor onClick="{{ g.enter }}">
+        <div class="gp-img"><image-slot id="{{ g.slot }}" src="{{ g.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" placeholder="{{ g.label }}"></image-slot></div>
+          <div class="gp-shade"></div>
+          <span class="gp-num">{{ g.num }}</span>
+          <span class="gp-vlabel">{{ g.label }}</span>
+          <div class="gp-meta">
+            <div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(26px,2.6vw,40px);text-transform:uppercase;letter-spacing:-1px;line-height:.92;margin-bottom:10px">{{ g.label }}</div>
+            <p style="font-size:13px;line-height:1.6;color:rgba(239,235,225,.65);font-weight:300;max-width:360px">{{ g.desc }}</p>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section data-screen-label="Testimonials" style="background:#0b0a08;border-top:1px solid rgba(239,235,225,.06)">
+  <div style="max-width:1440px;margin:0 auto;padding:clamp(80px,12vh,150px) clamp(24px,5vw,72px)">
+    <div class="reveal" style="display:flex;align-items:center;gap:14px;margin-bottom:50px"><div style="width:34px;height:1px;background:#D4AF37"></div><span style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#D4AF37;font-weight:600">[ 07 ] Stimmen unserer Kunden</span></div>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(40px,6vw,90px);align-items:center">
+      <div data-test-quote class="reveal-l">
+        <div style="font-family:'Bricolage Grotesque';font-weight:800;color:#D4AF37;font-size:64px;line-height:.4;margin-bottom:30px">“</div>
+        <p style="font-size:clamp(24px,3vw,42px);line-height:1.3;letter-spacing:-1px;font-weight:300;margin-bottom:40px;text-wrap:balance">{{ testi.quote }}</p>
+        <div style="display:flex;align-items:center;gap:18px">
+          <div style="width:60px;height:60px;border-radius:50%;overflow:hidden;border:1px solid rgba(212,175,55,.4);flex:none;position:relative;background:#1a1714"><image-slot id="{{ testi.slot }}" src="{{ testi.img }}" style="position:absolute;inset:0;width:100%;height:100%" shape="circle" fit="cover" placeholder=""></image-slot></div>
+          <div><div style="font-family:'Bricolage Grotesque';font-weight:700;font-size:18px">{{ testi.name }}</div><div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#D4AF37;margin-top:3px">{{ testi.city }}</div></div>
+        </div>
+      </div>
+      <div class="reveal-r">
+        <sc-for list="{{ testList }}" as="t" hint-placeholder-count="4">
+          <div data-cursor onClick="{{ t.click }}" style="{{ t.style }}"><div><div style="font-family:'Bricolage Grotesque';font-weight:700;font-size:17px">{{ t.name }}</div><div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-top:3px">{{ t.city }}</div></div><div style="{{ t.barStyle }}"></div></div>
+        </sc-for>
+        <div style="display:flex;gap:10px;margin-top:30px">
+          <button data-cursor onClick="{{ prevTest }}" style="width:50px;height:50px;border:1px solid rgba(239,235,225,.2);background:transparent;color:#EFEBE1;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .3s ease" style-hover="border-color:#D4AF37;color:#D4AF37">←</button>
+          <button data-cursor onClick="{{ nextTest }}" style="width:50px;height:50px;border:1px solid rgba(239,235,225,.2);background:transparent;color:#EFEBE1;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .3s ease" style-hover="border-color:#D4AF37;color:#D4AF37">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA BAND ============ -->
+<section data-screen-label="CTA" style="position:relative;height:clamp(440px,70vh,640px);overflow:hidden;border-top:1px solid rgba(239,235,225,.06)">
+  <image-slot id="cta-bg" src="{{ ctaImg }}" style="position:absolute;inset:0;width:100%;height:100%" shape="rect" fit="cover" position="50% 45%" placeholder="Großes Kinobild ablegen"></image-slot>
+  <div data-par="10" style="position:absolute;inset:-12%;pointer-events:none;background:radial-gradient(60% 60% at 50% 50%,rgba(212,175,55,.16),transparent 70%)"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,5,.78),rgba(7,6,5,.62) 50%,rgba(7,6,5,.9));pointer-events:none"></div>
+  <div style="position:relative;z-index:2;height:100%;max-width:1440px;margin:0 auto;padding:0 clamp(24px,5vw,72px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <h2 class="reveal" style="font-size:clamp(40px,7vw,116px);line-height:.9;letter-spacing:-3px;text-transform:uppercase;text-shadow:0 24px 80px rgba(0,0,0,.6)">Bereit, Platz<br>zu <span class="gold-text">nehmen?</span></h2>
+    <a href="#contact" data-cursor class="reveal" style="margin-top:40px;display:inline-flex;align-items:center;gap:14px;background:#D4AF37;color:#0A0A0A;font-weight:700;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;padding:22px 38px;border-radius:100px;text-decoration:none;box-shadow:0 16px 50px rgba(212,175,55,.32);transition:background .3s ease" style-hover="background:#fff">Probefahrt vereinbaren →</a>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" data-screen-label="Contact" style="position:relative;background:#070605;overflow:hidden">
+  <div data-par="12" style="position:absolute;inset:-12%;background:radial-gradient(44% 50% at 76% 24%,rgba(212,175,55,.1),transparent 60%);pointer-events:none"></div>
+  <div style="position:relative;max-width:1440px;margin:0 auto;padding:clamp(80px,12vh,150px) clamp(24px,5vw,72px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px)">
+    <div class="reveal-l">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px"><div style="width:34px;height:1px;background:#D4AF37"></div><span style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#D4AF37;font-weight:600">[ 08 ] Termin vereinbaren</span></div>
+      <h2 style="font-size:clamp(44px,5.4vw,84px);line-height:.9;letter-spacing:-2px;text-transform:uppercase;margin-bottom:28px">Besuchen <span class="gold-text">Sie uns</span></h2>
+      <p style="font-size:16px;line-height:1.8;color:rgba(239,235,225,.6);font-weight:300;max-width:420px;margin-bottom:42px">Buchen Sie eine private Probefahrt oder einen Showroom-Besuch. Unser Concierge meldet sich innerhalb von zwei Stunden.</p>
+      <div style="display:flex;flex-direction:column;gap:0">
+        <div style="display:flex;align-items:center;gap:18px;border-top:1px solid rgba(239,235,225,.1);padding:22px 0"><span style="font-family:'Bricolage Grotesque';font-weight:700;color:#D4AF37;font-size:13px;letter-spacing:2px;width:90px;flex:none">ADRESSE</span><span style="font-size:15px;color:rgba(239,235,225,.75)">Königstraße 1, 70173 Stuttgart</span></div>
+        <a href="tel:+497112400000" data-cursor style="display:flex;align-items:center;gap:18px;border-top:1px solid rgba(239,235,225,.1);padding:22px 0;text-decoration:none"><span style="font-family:'Bricolage Grotesque';font-weight:700;color:#D4AF37;font-size:13px;letter-spacing:2px;width:90px;flex:none">TELEFON</span><span style="font-size:15px;color:rgba(239,235,225,.75)">+49 711 240 0000</span></a>
+        <div style="display:flex;align-items:center;gap:18px;border-top:1px solid rgba(239,235,225,.1);border-bottom:1px solid rgba(239,235,225,.1);padding:22px 0"><span style="font-family:'Bricolage Grotesque';font-weight:700;color:#D4AF37;font-size:13px;letter-spacing:2px;width:90px;flex:none">ÖFFNUNG</span><span style="font-size:15px;color:rgba(239,235,225,.75)">Mo–Sa · 09:00 – 19:00</span></div>
+      </div>
+    </div>
+    <div class="reveal-r" style="background:#0e0d0b;border:1px solid rgba(239,235,225,.08);padding:clamp(28px,3.5vw,46px)">
+      <div style="display:flex;flex-direction:column;gap:22px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div><label style="display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-bottom:10px">Vorname</label><input placeholder="Max" style="width:100%;background:#070605;border:1px solid rgba(239,235,225,.12);color:#fff;padding:14px 16px;font-family:'Hanken Grotesk';font-size:14px;outline:none" style-focus="border-color:#D4AF37"></div>
+          <div><label style="display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-bottom:10px">Nachname</label><input placeholder="Mustermann" style="width:100%;background:#070605;border:1px solid rgba(239,235,225,.12);color:#fff;padding:14px 16px;font-family:'Hanken Grotesk';font-size:14px;outline:none" style-focus="border-color:#D4AF37"></div>
+        </div>
+        <div><label style="display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-bottom:10px">E-Mail</label><input placeholder="max@beispiel.de" style="width:100%;background:#070605;border:1px solid rgba(239,235,225,.12);color:#fff;padding:14px 16px;font-family:'Hanken Grotesk';font-size:14px;outline:none" style-focus="border-color:#D4AF37"></div>
+        <div><label style="display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-bottom:10px">Interessiert an</label><input placeholder="z. B. Vanquish GT · Probefahrt" style="width:100%;background:#070605;border:1px solid rgba(239,235,225,.12);color:#fff;padding:14px 16px;font-family:'Hanken Grotesk';font-size:14px;outline:none" style-focus="border-color:#D4AF37"></div>
+        <div><label style="display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.45);margin-bottom:10px">Nachricht</label><textarea rows="3" placeholder="Ihre Wünsche…" style="width:100%;background:#070605;border:1px solid rgba(239,235,225,.12);color:#fff;padding:14px 16px;font-family:'Hanken Grotesk';font-size:14px;outline:none;resize:vertical" style-focus="border-color:#D4AF37"></textarea></div>
+        <button data-cursor style="background:#D4AF37;color:#0A0A0A;font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:18px;border:none;border-radius:100px;font-family:'Hanken Grotesk';transition:background .3s ease" style-hover="background:#fff">Termin anfragen →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer style="position:relative;background:linear-gradient(180deg,#080705 0%,#060504 60%,#040302 100%);border-top:1px solid rgba(212,175,55,.18);overflow:hidden">
+  <!-- ambient glow -->
+  <div data-par="10" style="position:absolute;top:-20%;right:-10%;width:60%;height:80%;pointer-events:none;background:radial-gradient(50% 50% at 70% 30%,rgba(212,175,55,.12),transparent 65%)"></div>
+
+  <div style="position:relative;max-width:1440px;margin:0 auto;padding:clamp(64px,9vh,110px) clamp(24px,5vw,72px) 0">
+
+    <!-- top CTA band -->
+    <div class="reveal" style="display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap;padding-bottom:clamp(48px,7vh,80px);border-bottom:1px solid rgba(239,235,225,.1)">
+      <div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px"><div style="width:34px;height:1px;background:#D4AF37"></div><span style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#D4AF37;font-weight:600">Werden Sie Teil des Kreises</span></div>
+        <h2 style="font-size:clamp(38px,5.6vw,82px);line-height:.9;letter-spacing:-2.5px;text-transform:uppercase">Sprechen<br>wir <span class="gold-text">darüber.</span></h2>
+      </div>
+      <a href="#contact" data-cursor aria-label="Termin vereinbaren" style="position:relative;flex:none;width:clamp(120px,14vw,168px);height:clamp(120px,14vw,168px);border-radius:50%;border:1px solid rgba(212,175,55,.5);display:flex;align-items:center;justify-content:center;text-decoration:none;overflow:hidden;background:radial-gradient(circle at 50% 120%,rgba(212,175,55,.18),transparent 70%)" style-hover="border-color:#D4AF37">
+        <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(30px,4vw,46px);color:#D4AF37">↗</span>
+        <span aria-hidden="true" style="position:absolute;inset:0;animation:spinslow 14s linear infinite">
+          <svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible"><defs><path id="fcirc" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"></path></defs><text fill="rgba(239,235,225,.5)" style="font-family:'Hanken Grotesk';font-size:8.2px;letter-spacing:3.4px;text-transform:uppercase"><textPath href="#fcirc">Termin buchen · Probefahrt · Termin buchen · Probefahrt · </textPath></text></svg>
+        </span>
+      </a>
+    </div>
+
+    <!-- main grid -->
+    <div class="reveal" style="display:grid;grid-template-columns:1.8fr 1fr 1fr 1.4fr;gap:44px;padding:clamp(46px,6vh,72px) 0">
+      <div>
+        <div style="display:flex;align-items:center;gap:13px;margin-bottom:20px"><div style="width:30px;height:30px;border:1.5px solid #D4AF37;display:flex;align-items:center;justify-content:center;transform:rotate(45deg)"><div style="width:9px;height:9px;background:#D4AF37"></div></div><span style="font-family:'Bricolage Grotesque';font-weight:800;font-size:20px;letter-spacing:2px">AUTOHAUS<span style="color:#D4AF37">.</span></span></div>
+        <p style="font-size:14px;line-height:1.7;color:rgba(239,235,225,.45);font-weight:300;max-width:300px;margin-bottom:24px">Kuratierte Automobile von außergewöhnlichem Charakter. Stuttgart, seit 1989.</p>
+        <!-- newsletter -->
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4AF37;margin-bottom:12px">Der Newsletter</div>
+        <div style="display:flex;align-items:center;gap:0;max-width:330px;border:1px solid rgba(239,235,225,.18);border-radius:100px;padding:5px 5px 5px 18px;transition:border-color .3s ease" style-focus-within="border-color:#D4AF37">
+          <input placeholder="Ihre E-Mail" style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-family:'Hanken Grotesk';font-size:13px"/>
+          <button data-cursor aria-label="Abonnieren" style="flex:none;width:40px;height:40px;border-radius:50%;border:none;background:#D4AF37;color:#0A0A0A;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center">→</button>
+        </div>
+      </div>
+      <div><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4AF37;margin-bottom:22px">Entdecken</div><div style="display:flex;flex-direction:column;gap:14px"><a href="#collection" data-cursor style="font-size:14px;color:rgba(239,235,225,.55);text-decoration:none;transition:color .25s,padding-left .25s" style-hover="color:#fff;padding-left:6px">Kollektion</a><a href="#inventory" data-cursor style="font-size:14px;color:rgba(239,235,225,.55);text-decoration:none;transition:color .25s,padding-left .25s" style-hover="color:#fff;padding-left:6px">Bestand</a><a href="#gallery" data-cursor style="font-size:14px;color:rgba(239,235,225,.55);text-decoration:none;transition:color .25s,padding-left .25s" style-hover="color:#fff;padding-left:6px">Showroom</a></div></div>
+      <div><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4AF37;margin-bottom:22px">Service</div><div style="display:flex;flex-direction:column;gap:14px"><a href="#services" data-cursor style="font-size:14px;color:rgba(239,235,225,.55);text-decoration:none;transition:color .25s,padding-left .25s" style-hover="color:#fff;padding-left:6px">Konfiguration</a><a href="#services" data-cursor style="font-size:14px;color:rgba(239,235,225,.55);text-decoration:none;transition:color .25s,padding-left .25s" style-hover="color:#fff;padding-left:6px">Finanzierung</a><a href="#contact" data-cursor style="font-size:14px;color:rgba(239,235,225,.55);text-decoration:none;transition:color .25s,padding-left .25s" style-hover="color:#fff;padding-left:6px">Concierge</a></div></div>
+      <div>
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4AF37;margin-bottom:22px">Kontakt</div>
+        <a href="tel:+497112400000" data-cursor style="display:block;font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(20px,1.7vw,26px);letter-spacing:-.5px;color:#fff;text-decoration:none;margin-bottom:6px;transition:color .25s ease" style-hover="color:#D4AF37">+49 711 240 0000</a>
+        <a href="mailto:hallo@autohaus.de" data-cursor style="display:block;font-size:14px;color:rgba(239,235,225,.55);text-decoration:none;margin-bottom:16px;transition:color .25s ease" style-hover="color:#fff">hallo@autohaus.de</a>
+        <p style="font-size:14px;line-height:1.6;color:rgba(239,235,225,.55);margin-bottom:18px">Königstraße 1<br>70173 Stuttgart, DE</p>
+        <div style="display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(239,235,225,.14);border-radius:100px;padding:8px 16px"><span style="width:8px;height:8px;border-radius:50%;background:{{ footer.dot }};box-shadow:0 0 10px {{ footer.dot }}"></span><span style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,225,.7)">{{ footer.status }} · {{ footer.time }} Uhr</span></div>
+      </div>
+    </div>
+
+    <!-- legal bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid rgba(239,235,225,.08);padding:26px 0 30px">
+      <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+        <span style="font-size:12px;letter-spacing:1px;color:rgba(239,235,225,.35)">© 2026 Autohaus Stuttgart GmbH</span>
+        <div style="display:flex;gap:8px">
+          <a href="#" data-cursor aria-label="Instagram" style="width:34px;height:34px;border:1px solid rgba(239,235,225,.16);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(239,235,225,.6);text-decoration:none;font-size:12px;transition:all .3s ease" style-hover="border-color:#D4AF37;color:#D4AF37">IG</a>
+          <a href="#" data-cursor aria-label="YouTube" style="width:34px;height:34px;border:1px solid rgba(239,235,225,.16);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(239,235,225,.6);text-decoration:none;font-size:12px;transition:all .3s ease" style-hover="border-color:#D4AF37;color:#D4AF37">YT</a>
+          <a href="#" data-cursor aria-label="LinkedIn" style="width:34px;height:34px;border:1px solid rgba(239,235,225,.16);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(239,235,225,.6);text-decoration:none;font-size:12px;transition:all .3s ease" style-hover="border-color:#D4AF37;color:#D4AF37">In</a>
+        </div>
+      </div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap"><a href="#" data-cursor style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:rgba(239,235,225,.4);text-decoration:none;transition:color .25s ease" style-hover="color:#D4AF37">Impressum</a><a href="#" data-cursor style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:rgba(239,235,225,.4);text-decoration:none;transition:color .25s ease" style-hover="color:#D4AF37">Datenschutz</a><a href="#" data-cursor style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:rgba(239,235,225,.4);text-decoration:none;transition:color .25s ease" style-hover="color:#D4AF37">AGB</a></div>
+      <button data-cursor onClick="{{ scrollTop }}" style="display:inline-flex;align-items:center;gap:10px;background:transparent;border:none;color:rgba(239,235,225,.6);font-family:'Hanken Grotesk';font-size:12px;letter-spacing:1.5px;text-transform:uppercase;transition:color .25s ease;cursor:pointer" style-hover="color:#fff">Nach oben<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid rgba(239,235,225,.2);border-radius:50%">↑</span></button>
+    </div>
+  </div>
+
+  <!-- giant interactive wordmark -->
+  <a href="#hero" data-cursor data-foot-mark aria-label="Nach oben" style="display:block;text-decoration:none">
+    <div aria-hidden="true" class="gold-text" data-foot-word style="font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(74px,21.6vw,332px);line-height:.72;letter-spacing:-6px;text-align:center;user-select:none;white-space:nowrap;overflow:hidden;margin-bottom:-1.8vw;opacity:.9;transition:opacity .4s ease,filter .4s ease">AUTOHAUS</div>
+  </a>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { filter:'Alle', detail:null, heroIndex:0, testIndex:0, galleryActive:0, mega:null, searchOpen:false, searchQ:'' };
+
+  U(id){ return `https://images.unsplash.com/photo-${id}?q=80&w=1600&auto=format&fit=crop`; }
+
+  vehicles = [
+    { id:'v1', name:'Vanquish GT', line:'Coupé · Phantom Black', cat:'Coupé', price:'€ 248.000', power:'612', accel:'3.1', top:'325', hue:38, tag:'Neu', img:this.U('1503376780353-7e6692767b70') },
+    { id:'v2', name:'Aurelius S', line:'Limousine · Liquid Silver', cat:'Limousine', price:'€ 164.000', power:'503', accel:'3.6', top:'305', hue:30, tag:'', img:this.U('1492144534655-ae79c964c9d7') },
+    { id:'v3', name:'Voltaic E', line:'Elektro · Glacier White', cat:'Elektro', price:'€ 138.000', power:'761', accel:'2.8', top:'260', hue:200, tag:'Elektro', img:this.U('1568605117036-5fe5e7bab0b7') },
+    { id:'v4', name:'Kraftwagen X', line:'SUV · Obsidian Matte', cat:'SUV', price:'€ 192.000', power:'577', accel:'4.0', top:'290', hue:24, tag:'', img:this.U('1722385640799-4ee84eb90038') },
+    { id:'v5', name:'Tempest RS', line:'Coupé · Carbon Edition', cat:'Coupé', price:'€ 316.000', power:'690', accel:'2.9', top:'340', hue:42, tag:'Limitiert', img:this.U('1583121274602-3e2820c69888') },
+    { id:'v6', name:'Marlowe GT4', line:'Limousine · Champagne', cat:'Limousine', price:'€ 178.000', power:'543', accel:'3.4', top:'300', hue:46, tag:'', img:this.U('1552519507-da3b142c6e3d') },
+  ];
+
+  heroSlides = [
+    { car:0, kicker:'Die Coupé-Ikone', t1:'German Engineering,', accent:'Perfected.', sub:'Der Vanquish GT — 612 PS handgefertigter Präzision.' },
+    { car:2, kicker:'Elektrische Avantgarde', t1:'Die Zukunft,', accent:'elektrifiziert.', sub:'Der Voltaic E — 761 PS lautloser Vortrieb.' },
+    { car:4, kicker:'Limitierte Auflage', t1:'Reine Performance,', accent:'entfesselt.', sub:'Der Tempest RS — nur 25 Exemplare weltweit.' },
+  ];
+
+  testimonials = [
+    { quote:'Vom ersten Gespräch bis zur Übergabe — eine Erfahrung, die ihresgleichen sucht. Mein Vanquish wurde wie ein Kunstwerk präsentiert.', name:'Dr. Klaus Berger', city:'München', slot:'testi-1', img:this.U('1507003211169-0a1dd7228f2d') },
+    { quote:'Die Liebe zum Detail ist außergewöhnlich. Der Concierge-Service hat jeden Wunsch vorweggenommen, bevor ich ihn aussprechen konnte.', name:'Sophie Maréchal', city:'Zürich', slot:'testi-2', img:this.U('1494790108377-be9c29b29330') },
+    { quote:'Seit drei Fahrzeugen treuer Kunde. Es gibt keine andere Adresse in Europa, der ich meine Sammlung anvertrauen würde.', name:'Alessandro Conti', city:'Milano', slot:'testi-3', img:this.U('1500648767791-00dcc994a43e') },
+    { quote:'Diskretion, Kompetenz und ein Showroom wie eine Galerie. Hier kauft man kein Auto — man tritt einem Kreis bei.', name:'Béatrice Laurent', city:'Genève', slot:'testi-4', img:this.U('1438761681033-6461ffad8d80') },
+  ];
+
+  galleryItems = [
+    { label:'Haupthalle', desc:'1.200 m² inszeniert wie eine Galerie — wechselnde Lichtstimmungen, Beton und Messing.', img:this.U('1755288348835-dc6c29852299') },
+    { label:'Lounge', desc:'Champagner, Espresso und Lederfauteuils. Hier beginnt jede Probefahrt.', img:this.U('1544636331-e26879cd4d9b') },
+    { label:'Detailing', desc:'Keramikversiegelung und Handpolitur im staubfreien Reinraum.', img:this.U('1555215695-3004980ad54e') },
+    { label:'Konfigurationsstudio', desc:'Lack, Leder und Schmiederäder am haptischen Mustertisch wählen.', img:this.U('1492144534655-ae79c964c9d7') },
+    { label:'Übergabe', desc:'Der zeremonielle Moment — Ihr Fahrzeug unter dem Spotlight enthüllt.', img:this.U('1722385640799-4ee84eb90038') },
+    { label:'Werkstatt', desc:'Werksgeschulte Meister, gläserne Boxen, volle Transparenz.', img:this.U('1494976388531-d1058494cdd8') },
+  ];
+
+  servicesData = [
+    { title:'Konfiguration', short:'Lack, Leder & geschmiedete Räder — im Studio.' },
+    { title:'Finanzierung', short:'Maßgeschneidertes Leasing, diskret arrangiert.' },
+    { title:'Meisterwartung', short:'Werksgeschulte Techniker, Originalteile.' },
+    { title:'Concierge', short:'Hol- & Bringservice, Probefahrt vor der Tür.' },
+  ];
+
+  glow(hue){ return `radial-gradient(58% 55% at 50% 70%,hsla(${hue},60%,48%,.18),transparent 72%)`; }
+  cardBg(hue){ return `linear-gradient(150deg,#17150f 0%,#0d0d0d 58%),radial-gradient(70% 90% at 30% 22%,hsla(${hue},45%,40%,.22),transparent 60%)`; }
+
+  decorate(v, ctx){
+    return { ...v, glow:this.glow(v.hue), bg:this.cardBg(v.hue), slot:ctx+'-'+v.id, open:()=>this.openDetail(v) };
+  }
+
+  renderVals(){
+    const filter = this.state.filter;
+    const hi = this.state.heroIndex;
+    const sl = this.heroSlides[hi];
+    const hc = this.vehicles[sl.car];
+    const hero = { ...hc, glow:this.glow(hc.hue), open:()=>this.openDetail(hc), kicker:sl.kicker, t1:sl.t1, accent:sl.accent, sub:sl.sub };
+    const heroDots = this.heroSlides.map((s,i)=>({
+      num:String(i+1).padStart(2,'0'),
+      click:()=>this.setHero(i),
+      indexStyle:`cursor:pointer;display:flex;align-items:center;gap:12px;opacity:${i===hi?1:.5};transition:opacity .3s ease`,
+      barStyle:`width:${i===hi?44:20}px;height:2px;background:${i===hi?'#D4AF37':'rgba(255,255,255,.3)'};transition:all .4s ease`,
+    }));
+    const heroLayers = this.heroSlides.map((s,i)=>({
+      slot:'hero-bg-'+i,
+      img:this.vehicles[s.car].img,
+      style:`position:absolute;inset:0;width:100%;height:100%;opacity:${i===hi?1:0};transform:scale(${i===hi?1.06:1.14});transition:opacity 1.2s ease,transform 7s ease-out;pointer-events:${i===hi?'auto':'none'}`,
+    }));
+
+    const collection = this.vehicles.map((v,i)=>({ ...this.decorate(v,'col'), idx:String(i+1).padStart(2,'0') }));
+    const list = (filter==='Alle'? this.vehicles : this.vehicles.filter(v=>v.cat===filter)).map(v=>this.decorate(v,'inv'));
+    const filters = ['Alle','Coupé','Limousine','SUV','Elektro'].map(f=>({
+      name:f,
+      click:()=>this.setState({filter:f}),
+      style:`cursor:pointer;border:1px solid ${f===filter?'#D4AF37':'rgba(239,235,225,.16)'};background:${f===filter?'#D4AF37':'transparent'};color:${f===filter?'#0A0A0A':'rgba(239,235,225,.7)'};font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;padding:11px 22px;transition:all .25s ease`,
+    }));
+
+    const featured = this.decorate(this.vehicles[4],'feat');
+
+    const tIdx = this.state.testIndex;
+    const testi = { ...this.testimonials[tIdx] };
+    const testList = this.testimonials.map((t,i)=>({
+      name:t.name, city:t.city,
+      click:()=>this.setTest(i),
+      style:`cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-top:1px solid rgba(239,235,225,.1);opacity:${i===tIdx?1:.45};transition:opacity .3s ease`,
+      barStyle:`width:${i===tIdx?34:0}px;height:2px;background:#D4AF37;transition:width .4s ease`,
+    }));
+
+    const now = new Date();
+    const fOpen = now.getDay()!==0 && now.getHours()>=9 && now.getHours()<19;
+    const footer = { status:fOpen?'Showroom geöffnet':'Nach Vereinbarung', time:now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), dot:fOpen?'#5BBF7B':'rgba(239,235,225,.45)' };
+
+    const ga = this.state.galleryActive;
+    const galleryPanels = this.galleryItems.map((g,i)=>({
+      label:g.label, desc:g.desc, img:g.img, slot:'gal-'+(i+1), num:String(i+1).padStart(2,'0'),
+      enter:()=>{ if(this.state.galleryActive!==i) this.setState({galleryActive:i}); },
+      activeClass: i===ga ? 'is-active' : '',
+    }));
+
+    const d = this.state.detail;
+
+    // ---- NAV ----
+    const q = this.state.searchQ.trim().toLowerCase();
+    const searchHits = q ? this.vehicles.filter(v=>(v.name+' '+v.cat+' '+v.line).toLowerCase().includes(q)).slice(0,5).map(v=>({
+      name:v.name, line:v.line, price:v.price, img:v.img, click:()=>{ this.setState({searchOpen:false,searchQ:''}); this.openDetail(v); },
+    })) : [];
+    const megaCats = ['Coupé','Limousine','SUV','Elektro'].map(c=>{
+      const items=this.vehicles.filter(v=>v.cat===c);
+      return { cat:c, count:items.length+' Modelle', items:items.map(v=>({ name:v.name, price:v.price, img:v.img, power:v.power, click:()=>{ this.closeMega(); this.openDetail(v); } })) };
+    });
+    const megaFeatured = (()=>{ const v=this.vehicles[4]; return { name:v.name, line:v.line, img:v.img, price:v.price, click:()=>{ this.closeMega(); this.openDetail(v); } }; })();
+
+    const goto = (id)=>{ this.closeMega(); const el=document.querySelector(id); if(el){ if(this._lenis) this._lenis.scrollTo(el,{offset:-90}); else el.scrollIntoView({behavior:'smooth'}); } };
+
+    // Bestand: category quick-filters
+    const invCats = ['Alle','Coupé','Limousine','SUV','Elektro'].map(c=>({
+      name:c, count: (c==='Alle'?this.vehicles.length:this.vehicles.filter(v=>v.cat===c).length)+' Fahrzeuge',
+      click:()=>{ this.setState({filter:c}); goto('#inventory'); },
+    }));
+    const invFresh = this.decorate(this.vehicles[2],'navfresh');
+    invFresh.click=()=>{ this.closeMega(); this.openDetail(this.vehicles[2]); };
+
+    // Service: the four pillars
+    const svcItems = this.servicesData.map((s,i)=>({
+      num:String(i+1).padStart(2,'0'), title:s.title, desc:s.short,
+      click:()=>goto('#services'),
+    }));
+
+    // Showroom: gallery areas
+    const showAreas = this.galleryItems.map((g,i)=>({
+      label:g.label, img:g.img, num:String(i+1).padStart(2,'0'),
+      click:()=>{ this.setState({galleryActive:i}); goto('#gallery'); },
+    }));
+
+    const open = this.state.mega; // null | 'collection' | 'inventory' | 'service' | 'showroom'
+    const panelBase = 'position:absolute;left:0;right:0;top:100%;transition:opacity .35s ease,transform .35s ease;background:rgba(8,7,5,.94);backdrop-filter:blur(20px);border-top:1px solid rgba(212,175,55,.18);border-bottom:1px solid rgba(239,235,225,.08);box-shadow:0 40px 80px rgba(0,0,0,.5);';
+    const panelStyle = (key)=> panelBase + (open===key ? 'pointer-events:auto;opacity:1;transform:translateY(0)' : 'pointer-events:none;opacity:0;transform:translateY(-12px)');
+    const caret = (key)=> open===key ? 'rotate(180deg)' : 'rotate(0deg)';
+    const linkColor = (key)=> open===key ? '#fff' : 'rgba(239,235,225,.65)';
+
+    const nav = {
+      open, megaCats, megaFeatured, invCats, invFresh, svcItems, showAreas,
+      searchOpen:this.state.searchOpen, searchQ:this.state.searchQ, searchHits,
+      hasHits: searchHits.length>0, noHits: q.length>0 && searchHits.length===0,
+      openCollection:()=>this.openMega('collection'), openInventory:()=>this.openMega('inventory'),
+      openService:()=>this.openMega('service'), openShowroom:()=>this.openMega('showroom'),
+      toggleCollection:()=>this.toggleMega('collection'), toggleInventory:()=>this.toggleMega('inventory'),
+      toggleService:()=>this.toggleMega('service'), toggleShowroom:()=>this.toggleMega('showroom'),
+      scheduleClose:()=>{ clearTimeout(this._megaT); this._megaT=setTimeout(()=>this.setState({mega:null}),220); },
+      keepOpen:()=>{ clearTimeout(this._megaT); },
+      toggleSearch:()=>this.setState(s=>({searchOpen:!s.searchOpen, mega:null}),()=>{ if(this.state.searchOpen) setTimeout(()=>document.querySelector('[data-nav-search-input]')?.focus(),60); }),
+      onSearch:(e)=>this.setState({searchQ:e.target.value}),
+      caretCollection:caret('collection'), caretInventory:caret('inventory'), caretService:caret('service'), caretShowroom:caret('showroom'),
+      colorCollection:linkColor('collection'), colorInventory:linkColor('inventory'), colorService:linkColor('service'), colorShowroom:linkColor('showroom'),
+      styleCollection:panelStyle('collection'), styleInventory:panelStyle('inventory'), styleService:panelStyle('service'), styleShowroom:panelStyle('showroom'),
+      searchStyle: 'position:absolute;left:0;right:0;top:100%;transition:opacity .35s ease,transform .35s ease;background:rgba(8,7,5,.96);backdrop-filter:blur(20px);border-top:1px solid rgba(212,175,55,.18);border-bottom:1px solid rgba(239,235,225,.08);box-shadow:0 40px 80px rgba(0,0,0,.5);'+(this.state.searchOpen ? 'pointer-events:auto;opacity:1;transform:translateY(0)' : 'pointer-events:none;opacity:0;transform:translateY(-12px)'),
+    };
+
+    return {
+      nav,
+      hero, heroDots, heroLayers, collection, inventory:list, filters, featured, galleryPanels,
+      testi, testList,
+      prevTest:()=>this.setTest((tIdx-1+this.testimonials.length)%this.testimonials.length),
+      nextTest:()=>this.setTest((tIdx+1)%this.testimonials.length),
+      footer, scrollTop:()=>window.scrollTo({top:0,behavior:'smooth'}), ctaImg:this.U('1555215695-3004980ad54e'),
+      railPrev:()=>this.scrollRail(-1), railNext:()=>this.scrollRail(1),
+      hasDetail:!!d, detail: d?{...d, glow:this.glow(d.hue), bg:this.cardBg(d.hue)}:{}, closeDetail:()=>this.setState({detail:null}),
+    };
+  }
+
+  openDetail(v){ this.setState({detail:v}); document.body.style.overflow='hidden'; if(this._lenis) this._lenis.stop(); }
+  setHero(i){ this.setState({heroIndex:i}); this.startHeroTimer(); }
+  startHeroTimer(){ clearInterval(this._heroTimer); this._heroTimer=setInterval(()=>this.setState(s=>({heroIndex:(s.heroIndex+1)%this.heroSlides.length})),5200); }
+  setTest(i){ this.setState({testIndex:i}); this.startTestTimer(); }
+  startTestTimer(){ clearInterval(this._testTimer); this._testTimer=setInterval(()=>this.setState(s=>({testIndex:(s.testIndex+1)%this.testimonials.length})),6000); }
+
+  componentDidMount(){
+    this.runPreloader();
+    this.initLenis();
+    this._poll=setInterval(()=>{ if(window.gsap&&window.ScrollTrigger){ clearInterval(this._poll); this.initGSAP(); } },60);
+    this.bindNav(); this.bindCounters(); this.bindMarquee(); this.bindReveals(); this.bindMasks();
+    this.bindHeroParallax(); this.bindCursor(); this.bindProgress(); this.bindRail();
+    this.bindTilt(); this.bindVelocity(); this.bindSmooth();
+    this.startHeroTimer(); this.startTestTimer();
+    this._clock=setInterval(()=>this.forceUpdate(),30000);
+  }
+  componentWillUnmount(){
+    [this._poll,this._heroTimer,this._testTimer,this._clock].forEach(clearInterval);
+    cancelAnimationFrame(this._velRaf);
+    if(this._lenis){ this._lenis.destroy(); this._lenis=null; }
+    window.removeEventListener('scroll',this._navScroll);
+    window.removeEventListener('scroll',this._progScroll);
+    if(this._revBackup) window.removeEventListener('scroll',this._revBackup);
+    window.removeEventListener('mousemove',this._cursorMove);
+  }
+  componentDidUpdate(prev){
+    if(prev.detail&&!this.state.detail){ document.body.style.overflow=''; if(this._lenis) this._lenis.start(); }
+    if(prev.testIndex!==this.state.testIndex) this.safeFromTo('[data-test-quote]',{x:34,opacity:0},{x:0,opacity:1,duration:.6,ease:'power3.out'});
+    if(prev.heroIndex!==this.state.heroIndex) this.safeFromTo('[data-hero-kicker],[data-hero-title]',{y:26,opacity:0},{y:0,opacity:1,duration:.7,stagger:.07,ease:'power3.out'});
+    this.bindCounters(); this.bindReveals(); this.bindMasks(); this.bindTilt(); this.bindSmooth(); setTimeout(()=>this.bindRail(),60);
+  }
+
+  runPreloader(){
+    const pl=document.getElementById('preloader'); if(!pl) return;
+    const fill=pl.querySelector('[data-pl-fill]'), num=pl.querySelector('[data-pl-num]');
+    let p=0; const t0=performance.now(), dur=1500;
+    const step=(t)=>{ p=Math.min((t-t0)/dur,1); const e=1-Math.pow(1-p,2.2); if(fill) fill.style.width=(e*100)+'%'; if(num) num.textContent=Math.round(e*100); if(p<1) requestAnimationFrame(step); else this.openCurtains(); };
+    requestAnimationFrame(step);
+    clearTimeout(this._plFb); this._plFb=setTimeout(()=>{ if(p<1) this.openCurtains(); },2600);
+  }
+  openCurtains(){
+    if(this._curtained) return; this._curtained=true;
+    const g=window.gsap, pl=document.getElementById('preloader');
+    const top=document.querySelector('[data-curtain]'), bot=document.querySelector('[data-curtain-b]');
+    if(pl) pl.style.display='none';
+    const done=()=>{ if(top) top.style.display='none'; if(bot) bot.style.display='none'; this.playHeroIntro(); };
+    if(g&&top&&bot){ g.to(top,{yPercent:-100,duration:1,ease:'power4.inOut'}); g.to(bot,{yPercent:100,duration:1,ease:'power4.inOut',onComplete:done}); setTimeout(()=>{ if(top&&top.style.display!=='none') done(); },1400); }
+    else { done(); }
+  }
+
+  bindSmooth(){
+    if(window.matchMedia('(hover:none)').matches) return;
+    const spring='transform .55s cubic-bezier(.16,1,.3,1)';
+    document.querySelectorAll('a,button').forEach(el=>{
+      if(el._smooth) return;
+      const cs=getComputedStyle(el);
+      const gold=cs.backgroundColor==='rgb(212, 175, 55)';
+      const br=parseFloat(cs.borderTopLeftRadius)||0;
+      const w=el.offsetWidth, h=el.offsetHeight;
+      const square=Math.abs(w-h)<6 && w>=40 && w<=60;
+      const hasBorder=parseFloat(cs.borderTopWidth)>0;
+      let kind=null;
+      if(square && hasBorder) kind='arrow';
+      else if(br>=40) kind='pill';
+      else if(gold || /Nach oben/.test(el.textContent||'')) kind='nav';
+      if(!kind) return;
+      el._smooth=true;
+      el.style.willChange='transform';
+      el.style.transition=(el.style.transition?el.style.transition+', ':'')+spring+', box-shadow .5s ease';
+      if(kind==='arrow'){
+        el.addEventListener('pointerenter',()=>{ el.style.transform='scale(1.12)'; });
+        el.addEventListener('pointerleave',()=>{ el.style.transform='scale(1)'; });
+        el.addEventListener('pointerdown',()=>{ el.style.transform='scale(.92)'; });
+        el.addEventListener('pointerup',()=>{ el.style.transform='scale(1.12)'; });
+      } else if(kind==='pill'){
+        const enter=()=>{ el.style.transform='translateY(-4px)'; if(gold) el.style.boxShadow='0 22px 64px rgba(212,175,55,.46)'; };
+        const leave=()=>{ el.style.transform='translateY(0)'; if(gold) el.style.boxShadow='0 16px 50px rgba(212,175,55,.32)'; };
+        el.addEventListener('pointerenter',enter); el.addEventListener('pointerleave',leave);
+        el.addEventListener('pointerdown',()=>{ el.style.transform='translateY(-2px) scale(.97)'; });
+        el.addEventListener('pointerup',enter);
+      } else {
+        el.addEventListener('pointerenter',()=>{ el.style.transform='translateY(-3px)'; });
+        el.addEventListener('pointerleave',()=>{ el.style.transform='translateY(0)'; });
+        el.addEventListener('pointerdown',()=>{ el.style.transform='translateY(-1px) scale(.96)'; });
+        el.addEventListener('pointerup',()=>{ el.style.transform='translateY(-3px)'; });
+      }
+    });
+  }
+
+  bindTilt(){
+    if(window.matchMedia('(hover:none)').matches) return;
+    document.querySelectorAll('[data-tilt]:not([data-tilt-b])').forEach(el=>{
+      el.setAttribute('data-tilt-b','1'); el.classList.add('tilt');
+      const inner=el.querySelector('[data-tilt-inner]');
+      el.addEventListener('pointerenter',()=>{ el.style.boxShadow='0 36px 90px rgba(0,0,0,.55),0 0 64px rgba(212,175,55,.16)'; });
+      el.addEventListener('pointermove',e=>{ const r=el.getBoundingClientRect(); const x=(e.clientX-(r.left+r.width/2))/r.width, y=(e.clientY-(r.top+r.height/2))/r.height; el.style.transform=`perspective(1000px) rotateY(${x*6}deg) rotateX(${-y*6}deg) translateY(-8px) scale(1.015)`; if(inner) inner.style.transform=`translate(${x*16}px,${y*16}px) scale(1.08)`; });
+      el.addEventListener('pointerleave',()=>{ el.style.transform='perspective(1000px) rotateY(0) rotateX(0) translateY(0) scale(1)'; el.style.boxShadow=''; if(inner) inner.style.transform='translate(0,0) scale(1)'; });
+    });
+  }
+
+  bindVelocity(){
+    let last=window.scrollY, vel=0;
+    const loop=()=>{ const cur=window.scrollY; vel+=((cur-last)-vel)*.18; last=cur; const v=Math.max(-50,Math.min(50,vel*2));
+      document.querySelectorAll('[data-kinetic]').forEach(b=>{ const dir=parseFloat(b.getAttribute('data-kinetic'))||1; const r=b.getBoundingClientRect(); const prog=((window.innerHeight/2)-(r.top+r.height/2))/window.innerHeight; const tx=prog*240*dir; b.style.transform=`translateX(${tx}px) skewX(${v*0.16*dir}deg)`; });
+      this._velRaf=requestAnimationFrame(loop); };
+    loop();
+  }
+
+  bindReveals(){
+    const sel='.reveal,.reveal-l,.reveal-r,.reveal-s';
+    const els=document.querySelectorAll(sel); if(!els.length) return;
+    const show=el=>{ el.style.opacity='1'; el.style.transform='none'; el.setAttribute('data-revealed','1'); };
+    if(!('IntersectionObserver' in window)){ els.forEach(show); return; }
+    if(!this._revIO){ this._revIO=new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting){ show(en.target); this._revIO.unobserve(en.target); } }); },{threshold:.12,rootMargin:'0px 0px -7% 0px'}); }
+    els.forEach(el=>{ if(!el.dataset.revObs){ el.dataset.revObs='1'; this._revIO.observe(el); } });
+    if(!this._revBackup){ this._revBackup=()=>{ const vh=window.innerHeight; document.querySelectorAll(sel).forEach(el=>{ if(el.getAttribute('data-revealed')==='1') return; const b=el.getBoundingClientRect(); if(b.top<vh*0.92 && b.bottom>0){ el.style.transition='none'; el.style.opacity='1'; el.style.transform='none'; el.setAttribute('data-revealed','1'); } }); }; window.addEventListener('scroll',this._revBackup,{passive:true}); }
+    clearTimeout(this._revTimer); this._revTimer=setTimeout(this._revBackup,1200);
+  }
+
+  safeFromTo(sel,fromV,toV){ const g=window.gsap; if(!g) return; const tw=g.fromTo(sel,fromV,toV); const ms=((toV.duration||.7)+(toV.stagger?toV.stagger*3:0))*1000+500; setTimeout(()=>{ if(tw.progress()===0) tw.progress(1); },ms); }
+
+  initLenis(){
+    let tries=0;
+    const boot=()=>{
+      if(!window.Lenis){ if(tries++<40){ setTimeout(boot,80); } return; }
+      const lenis=new window.Lenis({ duration:1.15, easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)), smoothWheel:true, wheelMultiplier:1, touchMultiplier:1.6 });
+      this._lenis=lenis;
+      lenis.on('scroll',()=>{ if(window.ScrollTrigger) window.ScrollTrigger.update(); });
+      const raf=t=>{ lenis.raf(t); this._lenisRaf=requestAnimationFrame(raf); };
+      this._lenisRaf=requestAnimationFrame(raf);
+      if(window.gsap){ window.gsap.ticker.lagSmoothing(0); }
+      // route in-page anchors through Lenis
+      document.querySelectorAll('a[href^="#"]').forEach(a=>{ if(a._ls) return; a._ls=true; a.addEventListener('click',e=>{ const id=a.getAttribute('href'); if(id&&id.length>1){ const el=document.querySelector(id); if(el){ e.preventDefault(); lenis.scrollTo(el,{offset:-10,duration:1.3}); } } }); });
+    };
+    boot();
+  }
+
+  bindMasks(){
+    const els=document.querySelectorAll('.mask-reveal'); if(!els.length) return;
+    if(!('IntersectionObserver' in window)){ els.forEach(e=>e.classList.add('is-in')); return; }
+    if(!this._maskIO){ this._maskIO=new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('is-in'); this._maskIO.unobserve(en.target); } }); },{threshold:.2,rootMargin:'0px 0px -8% 0px'}); }
+    els.forEach(el=>{ if(!el.dataset.maskObs){ el.dataset.maskObs='1'; this._maskIO.observe(el); } });
+    clearTimeout(this._maskTimer); this._maskTimer=setTimeout(()=>{ const vh=innerHeight; document.querySelectorAll('.mask-reveal:not(.is-in)').forEach(el=>{ const b=el.getBoundingClientRect(); if(b.top<vh*0.9&&b.bottom>0) el.classList.add('is-in'); }); },1300);
+  }
+
+  initGSAP(){
+    const g=window.gsap; g.registerPlugin(window.ScrollTrigger);
+    g.utils.toArray('[data-par]').forEach(el=>{ const sp=parseFloat(el.getAttribute('data-par'))||16; g.fromTo(el,{yPercent:sp},{yPercent:-sp,ease:'none',scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:true}}); });
+  }
+
+  playHeroIntro(){
+    const g=window.gsap; if(!g||this._introPlayed) return; this._introPlayed=true;
+    const tl=g.timeline({defaults:{ease:'power3.out'}});
+    tl.from('[data-hero-car]',{scale:1.18,opacity:0,duration:1.6,ease:'power3.out'},0)
+      .from('[data-hero-kicker]',{x:-55,opacity:0,duration:.8},.3)
+      .from('[data-hero-title] .clip-line',{yPercent:118,duration:1.1,stagger:.13},.45)
+      .from('[data-hero-cta]',{y:30,opacity:0,duration:.8},.9)
+      .from('[data-hero-hud]',{y:60,opacity:0,duration:.9},.8)
+      .from('[data-hero-index] > *',{y:18,opacity:0,duration:.6,stagger:.08},1);
+    clearTimeout(this._fb); this._fb=setTimeout(()=>{ if(tl.progress()===0) tl.progress(1); },1700);
+  }
+
+  bindCursor(){
+    if(window.matchMedia('(hover:none)').matches) return;
+    const ring=document.querySelector('[data-cursor-ring]'), dot=document.querySelector('[data-cursor-dot]');
+    if(!ring||!dot||ring._b) return; ring._b=true;
+    let rx=0,ry=0,mx=0,my=0,shown=false;
+    this._cursorMove=(e)=>{ mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; if(!shown){ shown=true; ring.style.opacity='1'; dot.style.opacity='1'; } const t=e.target.closest('[data-cursor],a,button'); if(t){ ring.style.width='66px'; ring.style.height='66px'; ring.style.background='rgba(212,175,55,.14)'; } else { ring.style.width='42px'; ring.style.height='42px'; ring.style.background='transparent'; } };
+    window.addEventListener('mousemove',this._cursorMove,{passive:true});
+    const loop=()=>{ rx+=(mx-rx)*.18; ry+=(my-ry)*.18; ring.style.left=rx+'px'; ring.style.top=ry+'px'; this._raf=requestAnimationFrame(loop); };
+    loop();
+  }
+
+  bindProgress(){ const bar=document.querySelector('[data-progress]'); if(!bar||bar._b) return; bar._b=true; this._progScroll=()=>{ const h=document.documentElement.scrollHeight-window.innerHeight; bar.style.width=(h>0?(window.scrollY/h*100):0)+'%'; }; window.addEventListener('scroll',this._progScroll,{passive:true}); this._progScroll(); }
+
+  closeMega(){ clearTimeout(this._megaT); this.setState({mega:null}); }
+  openMega(key){ clearTimeout(this._megaT); this.setState({mega:key, searchOpen:false}); }
+  toggleMega(key){ clearTimeout(this._megaT); this.setState(s=>({mega:s.mega===key?null:key, searchOpen:false})); }
+
+  bindNav(){
+    const nav=document.querySelector('[data-nav]'); if(!nav) return;
+    const util=nav.querySelector('[data-nav-util]');
+    const main=nav.querySelector('[data-nav-main]');
+    this._navScroll=()=>{ if(window.scrollY>40){ nav.style.background='rgba(8,7,5,.9)'; nav.style.backdropFilter='blur(16px)'; nav.style.borderBottom='1px solid rgba(239,235,225,.07)'; if(util){ util.style.height='0px'; util.style.opacity='0'; util.style.borderColor='transparent'; } if(main) main.style.padding='12px clamp(24px,5vw,72px)'; } else { nav.style.background='transparent'; nav.style.backdropFilter='none'; nav.style.borderBottom='1px solid transparent'; if(util){ util.style.height='38px'; util.style.opacity='1'; util.style.borderColor='rgba(239,235,225,.07)'; } if(main) main.style.padding='18px clamp(24px,5vw,72px)'; } };
+    window.addEventListener('scroll',this._navScroll,{passive:true}); this._navScroll();
+  }
+
+  bindCounters(){
+    const els=document.querySelectorAll('[data-count]:not([data-counted])'); if(!els.length) return;
+    const io=new IntersectionObserver(es=>{ es.forEach(en=>{ if(!en.isIntersecting) return; const el=en.target; el.setAttribute('data-counted','1'); io.unobserve(el); const target=parseFloat(el.getAttribute('data-count')); const dec=(el.getAttribute('data-count').split('.')[1]||'').length; const dur=1700,t0=performance.now(); const step=t=>{ const p=Math.min((t-t0)/dur,1); const e=1-Math.pow(1-p,3); el.textContent=(target*e).toFixed(dec); if(p<1) requestAnimationFrame(step); else el.textContent=target.toFixed(dec); }; requestAnimationFrame(step); }); },{threshold:.4});
+    els.forEach(el=>io.observe(el));
+  }
+
+  bindMarquee(){ const m=document.querySelector('[data-marquee]'); if(!m||m._run) return; m._run=true; let x=0; const tick=()=>{ x-=.5; if(Math.abs(x)>m.scrollWidth/2) x=0; m.style.transform=`translateX(${x}px)`; requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+
+  bindHeroParallax(){
+    const root=document.querySelector('[data-hero-root]'); if(!root||root._par) return; root._par=true;
+    const car=root.querySelector('[data-hero-car]');
+    root.addEventListener('mousemove',e=>{ const r=root.getBoundingClientRect(); const x=(e.clientX-(r.left+r.width/2))/r.width, y=(e.clientY-(r.top+r.height/2))/r.height; if(car) car.style.transform=`translate(${x*22}px,${y*12}px)`; });
+    root.addEventListener('mouseleave',()=>{ if(car) car.style.transform='translate(0,0)'; });
+  }
+
+  scrollRail(dir){ const rail=document.querySelector('[data-rail]'); if(!rail) return; const card=rail.querySelector('[data-rail-card]'); const w=card?card.getBoundingClientRect().width+24:480; rail.scrollBy({left:dir*w,behavior:'smooth'}); }
+  bindRail(){
+    const rail=document.querySelector('[data-rail]'); if(!rail||rail._b) return; rail._b=true;
+    let down=false,sx=0,sl=0,moved=false;
+    rail.addEventListener('pointerdown',e=>{ down=true; moved=false; sx=e.clientX; sl=rail.scrollLeft; rail.setPointerCapture(e.pointerId); rail.style.cursor='grabbing'; });
+    rail.addEventListener('pointermove',e=>{ if(!down) return; const dx=e.clientX-sx; if(Math.abs(dx)>4) moved=true; rail.scrollLeft=sl-dx; });
+    const up=()=>{ down=false; rail.style.cursor=''; };
+    rail.addEventListener('pointerup',up); rail.addEventListener('pointercancel',up);
+    rail.addEventListener('click',e=>{ if(moved){ e.preventDefault(); e.stopPropagation(); } },true);
+    const prog=document.querySelector('[data-rail-prog]');
+    if(prog){ rail.addEventListener('scroll',()=>{ const m=rail.scrollWidth-rail.clientWidth; prog.style.width=(m>0?(rail.scrollLeft/m*100):0)+'%'; },{passive:true}); }
+  }
+}
+</script>
+</body>
+</html>
